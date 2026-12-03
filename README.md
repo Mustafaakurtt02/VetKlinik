@@ -93,3 +93,17 @@ erDiagram
         string ExaminationNote
     }
 ```
+(docs/images/guvenlık testi1.png)
+(docs/images/guvenlık2.png)
+## Güvenlik Testleri
+
+### Başka kullanıcının hayvanına erişim
+Birinci üyenin hayvanının adresi (`/Pets/Details/1`) ikinci üye hesabıyla açıldığında
+sistem 404 döndürür. Her sorguda `OwnerId` kontrolü yapıldığı için başkasının kaydına erişilemez.
+
+![İkinci üye başkasının hayvanına erişmeye çalışıyor](docs/images/guvenlik-baska-hayvan-404.png)
+
+### Rol bazlı erişim
+Veteriner hesabıyla `/Services` adresine girildiğinde erişim reddedilir.
+
+![Veteriner Admin sayfasına giremiyor](docs/images/guvenlik-admin-sayfasi-erisim-reddedildi.png)
