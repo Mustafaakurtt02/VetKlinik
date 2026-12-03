@@ -14,7 +14,7 @@ public static class SeedData
     }
 
     // !!! ÖDEVDE İSTENEN ADMİN BİLGİLERİNİ BURAYA YAZ !!!
-    private const string AdminEmail = "mustafa.kurt17@sakarya.edu.tr";
+    private const string AdminEmail = "mustafa.kurt17@ogr.sakarya.edu.tr";
     private const string AdminPassword = "b201210052";
 
     public static async Task InitializeAsync(IServiceProvider services)

@@ -1,0 +1,45 @@
+@model IEnumerable<VetKlinik.Models.Veterinarian>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<h1>Veteriner Hekimler</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<p><a class="btn btn-primary" asp-action="Create">Yeni Veteriner</a></p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Ad Soyad</th>
+            <th>E-posta</th>
+            <th>Uzmanlık</th>
+            <th>Hizmet Sayısı</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td>@v.FullName</td>
+                <td>@v.User?.Email</td>
+                <td>@v.Specialties</td>
+                <td>@v.VeterinarianServices.Count</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Availability" asp-route-id="@v.Id">Müsaitlik</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
+                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@v.Id">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

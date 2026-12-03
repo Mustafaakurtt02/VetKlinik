@@ -1,0 +1,26 @@
+@model VetKlinik.ViewModels.VeterinarianFormViewModel
+
+<div class="mb-3">
+    <label asp-for="FullName" class="form-label">Ad Soyad</label>
+    <input asp-for="FullName" class="form-control" />
+    <span asp-validation-for="FullName" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Specialties" class="form-label">Uzmanlık Alanları</label>
+    <input asp-for="Specialties" class="form-control" placeholder="Örn: Küçük hayvan, Cerrahi, Dermatoloji" />
+    <span asp-validation-for="Specialties" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Verebildiği Hizmetler</label>
+    @for (int i = 0; i < Model.Services.Count; i++)
+    {
+        <div class="form-check">
+            <input type="hidden" asp-for="Services[i].Id" />
+            <input type="hidden" asp-for="Services[i].Name" />
+            <input type="checkbox" asp-for="Services[i].Selected" class="form-check-input" />
+            <label asp-for="Services[i].Selected" class="form-check-label">@Model.Services[i].Name</label>
+        </div>
+    }
+</div>
