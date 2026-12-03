@@ -1,0 +1,46 @@
+@model VetKlinik.ViewModels.PetFormViewModel
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label">Adı</label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Species" class="form-label">Tür</label>
+    <select asp-for="Species" class="form-select" asp-items="@(new SelectList(VetKlinik.ViewModels.PetFormViewModel.SpeciesOptions))">
+        <option value="">Seçiniz</option>
+    </select>
+    <span asp-validation-for="Species" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Breed" class="form-label">Irk (opsiyonel)</label>
+    <input asp-for="Breed" class="form-control" />
+    <span asp-validation-for="Breed" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="BirthDate" class="form-label">Doğum Tarihi</label>
+    <input asp-for="BirthDate" class="form-control" />
+    <span asp-validation-for="BirthDate" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Weight" class="form-label">Kilo (kg)</label>
+    <input asp-for="Weight" class="form-control" />
+    <span asp-validation-for="Weight" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Photo" class="form-label">Fotoğraf (opsiyonel, en fazla 2 MB)</label>
+    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+    {
+        <div class="mb-2">
+            <img src="@Model.PhotoPath" alt="Mevcut fotoğraf" style="max-height:120px" class="rounded" />
+            <div class="form-text">Yeni bir fotoğraf seçerseniz mevcut olan değiştirilir.</div>
+        </div>
+    }
+    <input asp-for="Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <span asp-validation-for="Photo" class="text-danger"></span>
+</div>

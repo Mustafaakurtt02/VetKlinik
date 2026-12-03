@@ -1,0 +1,57 @@
+@model VetKlinik.Models.Pet
+@{
+    ViewData["Title"] = Model.Name;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    int years = today.Year - Model.BirthDate.Year;
+    if (today < Model.BirthDate.AddYears(years)) years--;
+}
+
+<h1>@Model.Name</h1>
+
+<div class="row">
+    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+    {
+        <div class="col-md-4 mb-3">
+            <img src="@Model.PhotoPath" alt="@Model.Name" class="img-fluid rounded" />
+        </div>
+    }
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Tür</dt>
+            <dd class="col-sm-9">@Model.Species</dd>
+            <dt class="col-sm-3">Irk</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Breed) ? "-" : Model.Breed)</dd>
+            <dt class="col-sm-3">Doğum Tarihi</dt>
+            <dd class="col-sm-9">@Model.BirthDate.ToString("dd.MM.yyyy") (@years yaşında)</dd>
+            <dt class="col-sm-3">Kilo</dt>
+            <dd class="col-sm-9">@Model.Weight kg</dd>
+        </dl>
+    </div>
+</div>
+
+<h4>Aşı Kayıtları</h4>
+@if (!Model.Vaccinations.Any())
+{
+    <p>Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model.Vaccinations.OrderByDescending(v => v.DateGiven))
+            {
+                <tr>
+                    <td>@v.VaccineName</td>
+                    <td>@v.DateGiven.ToString("dd.MM.yyyy")</td>
+                    <td>@(v.NextDoseDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>

@@ -1,0 +1,47 @@
+@model IEnumerable<VetKlinik.Models.Pet>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+}
+
+<h1>Hayvanlarım</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<p><a class="btn btn-primary" asp-action="Create">Yeni Hayvan Ekle</a></p>
+
+@if (!Model.Any())
+{
+    <p>Henüz kayıtlı hayvanınız yok.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var p in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(p.PhotoPath))
+                    {
+                        <img src="@p.PhotoPath" class="card-img-top" style="height:200px;object-fit:cover" alt="@p.Name" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@p.Name</h5>
+                        <p class="card-text text-muted">@p.Species @(string.IsNullOrEmpty(p.Breed) ? "" : "· " + p.Breed)</p>
+                    </div>
+                    <div class="card-footer">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@p.Id">Detay</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@p.Id">Düzenle</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@p.Id">Sil</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
