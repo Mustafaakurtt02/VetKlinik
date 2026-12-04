@@ -1,0 +1,40 @@
+@using VetKlinik.ViewModels
+@model VetKlinik.Models.Appointment
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<h1>Randevu Detayı</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9"><span class="badge @AppointmentDisplay.StatusBadge(Model.Status)">@AppointmentDisplay.StatusText(Model.Status)</span></dd>
+
+    <dt class="col-sm-3">Hayvan</dt>
+    <dd class="col-sm-9">@Model.Pet?.Name</dd>
+
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.VetService?.Name</dd>
+
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veterinarian?.FullName</dd>
+
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
+
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Price.ToString("N2") ₺</dd>
+
+    @if (!string.IsNullOrEmpty(Model.RejectionReason))
+    {
+        <dt class="col-sm-3">Ret Nedeni</dt>
+        <dd class="col-sm-9">@Model.RejectionReason</dd>
+    }
+    @if (!string.IsNullOrEmpty(Model.ExaminationNote))
+    {
+        <dt class="col-sm-3">Muayene Notu</dt>
+        <dd class="col-sm-9">@Model.ExaminationNote</dd>
+    }
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">Randevularıma Dön</a>

@@ -1,0 +1,66 @@
+@using VetKlinik.ViewModels
+@model IEnumerable<VetKlinik.Models.Appointment>
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<h1>Randevularım</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<p><a class="btn btn-primary" asp-action="Create">Randevu Al</a></p>
+
+@if (!Model.Any())
+{
+    <p>Henüz randevunuz yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@a.Pet?.Name</td>
+                        <td>@a.VetService?.Name</td>
+                        <td>@a.Veterinarian?.FullName</td>
+                        <td>@a.DurationMinutes dk</td>
+                        <td>@a.Price.ToString("N2") ₺</td>
+                        <td><span class="badge @AppointmentDisplay.StatusBadge(a.Status)">@AppointmentDisplay.StatusText(a.Status)</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@a.Id">Detay</a>
+                            @if ((a.Status == VetKlinik.Models.AppointmentStatus.Pending || a.Status == VetKlinik.Models.AppointmentStatus.Approved) && a.StartTime > DateTime.Now)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

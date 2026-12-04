@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
 using System.Globalization;
+using VetKlinik.Services;
 public partial class Program
 {
     private static async Task Main(string[] args)
@@ -27,7 +28,7 @@ public partial class Program
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-
+        builder.Services.AddScoped<IAppointmentService, AppointmentService>();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

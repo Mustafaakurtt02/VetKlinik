@@ -1,0 +1,156 @@
+@model VetKlinik.ViewModels.AppointmentCreateViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h1>Randevu Al</h1>
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<form asp-action="Create" method="post" id="bookingForm" style="max-width:640px">
+
+    <div class="mb-3">
+        <label class="form-label" for="petId">Hayvan</label>
+        <select name="petId" id="petId" class="form-select" required>
+            @foreach (var p in Model.Pets)
+            {
+                <option value="@p.Id">@p.Name (@p.Species)</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="serviceId">Hizmet</label>
+        <select name="serviceId" id="serviceId" class="form-select" required>
+            <option value="">Hizmet seçin</option>
+            @foreach (var s in Model.Services)
+            {
+                <option value="@s.Id">@s.Name (@s.DurationMinutes dk - @s.Price.ToString("N2") ₺)</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="vetId">Veteriner Hekim</label>
+        <select name="veterinarianId" id="vetId" class="form-select" required disabled>
+            <option value="">Önce hizmet seçin</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="date">Tarih</label>
+        <input type="date" id="date" class="form-control" required disabled />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Saat</label>
+        <div id="slotHint" class="form-text mb-2"></div>
+        <div id="slots" class="d-flex flex-wrap gap-2"></div>
+        <input type="hidden" name="start" id="start" />
+    </div>
+
+    <button type="submit" id="submitBtn" class="btn btn-primary" disabled>Randevu Al</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <script>
+    (function () {
+        const vetsUrl = '@Url.Action("VeterinariansForService")';
+        const slotsUrl = '@Url.Action("Slots")';
+
+        const service = document.getElementById('serviceId');
+        const vet = document.getElementById('vetId');
+        const date = document.getElementById('date');
+        const slots = document.getElementById('slots');
+        const start = document.getElementById('start');
+        const submit = document.getElementById('submitBtn');
+        const hint = document.getElementById('slotHint');
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+        // Tarih seçimi: bugünden itibaren 60 gün
+        const today = new Date();
+        const max = new Date();
+        max.setDate(max.getDate() + 60);
+        date.min = ymd(today);
+        date.max = ymd(max);
+
+        function clearSlots(message) {
+            slots.replaceChildren();
+            start.value = '';
+            submit.disabled = true;
+            hint.textContent = message || '';
+        }
+
+        function setOptions(select, placeholder, items) {
+            select.replaceChildren(new Option(placeholder, ''));
+            items.forEach(function (i) { select.add(new Option(i.text, i.value)); });
+        }
+
+        service.addEventListener('change', async function () {
+            clearSlots();
+            date.value = '';
+            date.disabled = true;
+            vet.disabled = true;
+
+            if (!service.value) { setOptions(vet, 'Önce hizmet seçin', []); return; }
+
+            try {
+                const r = await fetch(vetsUrl + '?serviceId=' + encodeURIComponent(service.value));
+                const list = await r.json();
+                if (!list.length) { setOptions(vet, 'Bu hizmeti veren müsait hekim yok', []); return; }
+                setOptions(vet, 'Hekim seçin', list.map(function (v) {
+                    return { value: v.id, text: v.name + (v.specialties ? ' - ' + v.specialties : '') };
+                }));
+                vet.disabled = false;
+            } catch (e) {
+                setOptions(vet, 'Hekimler yüklenemedi', []);
+            }
+        });
+
+        vet.addEventListener('change', function () {
+            clearSlots();
+            date.value = '';
+            date.disabled = !vet.value;
+        });
+
+        date.addEventListener('change', async function () {
+            clearSlots();
+            if (!vet.value || !service.value || !date.value) return;
+
+            hint.textContent = 'Yükleniyor...';
+            try {
+                const url = slotsUrl + '?veterinarianId=' + encodeURIComponent(vet.value)
+                          + '&serviceId=' + encodeURIComponent(service.value)
+                          + '&date=' + encodeURIComponent(date.value);
+                const r = await fetch(url);
+                const list = await r.json();
+
+                if (!list.length) { hint.textContent = 'Bu tarihte uygun saat yok. Başka bir gün deneyin.'; return; }
+                hint.textContent = 'Bir saat seçin:';
+
+                list.forEach(function (s) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn btn-outline-primary';
+                    b.textContent = s.label;
+                    b.addEventListener('click', function () {
+                        slots.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+                        b.classList.add('active');
+                        start.value = s.value;
+                        submit.disabled = false;
+                    });
+                    slots.appendChild(b);
+                });
+            } catch (e) {
+                hint.textContent = 'Saatler yüklenemedi.';
+            }
+        });
+    })();
+    </script>
+}
