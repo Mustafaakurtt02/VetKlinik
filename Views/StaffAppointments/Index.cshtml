@@ -1,0 +1,80 @@
+@using VetKlinik.ViewModels
+@using VetKlinik.Models
+@model IEnumerable<Appointment>
+@{
+    ViewData["Title"] = "Randevular";
+    var st = (string?)ViewData["Status"] ?? "";
+    var pending = (int)(ViewData["PendingCount"] ?? 0);
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<h1>@(isAdmin ? "Tüm Randevular" : "Randevularım")</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+@if (pending > 0 && st != "pending")
+{
+    <div class="alert alert-warning">
+        <strong>@pending</strong> randevu onayınızı bekliyor.
+        <a asp-action="Index" asp-route-status="pending" class="alert-link">Görüntüle</a>
+    </div>
+}
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(st == "" ? "active" : "")" asp-action="Index">Tümü</a></li>
+    <li class="nav-item"><a class="nav-link @(st == "pending" ? "active" : "")" asp-action="Index" asp-route-status="pending">Bekleyen</a></li>
+    <li class="nav-item"><a class="nav-link @(st == "approved" ? "active" : "")" asp-action="Index" asp-route-status="approved">Onaylı</a></li>
+    <li class="nav-item"><a class="nav-link @(st == "completed" ? "active" : "")" asp-action="Index" asp-route-status="completed">Tamamlanan</a></li>
+    <li class="nav-item"><a class="nav-link @(st == "closed" ? "active" : "")" asp-action="Index" asp-route-status="closed">Reddedilen / İptal</a></li>
+</ul>
+
+@if (!Model.Any())
+{
+    <p>Bu filtrede randevu yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    <th>Sahibi</th>
+                    <th>Hizmet</th>
+                    @if (isAdmin) { <th>Hekim</th> }
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@a.Pet?.Name</td>
+                        <td>@a.Pet?.Owner?.FullName</td>
+                        <td>@a.VetService?.Name (@a.DurationMinutes dk)</td>
+                        @if (isAdmin) { <td>@a.Veterinarian?.FullName</td> }
+                        <td><span class="badge @AppointmentDisplay.StatusBadge(a.Status)">@AppointmentDisplay.StatusText(a.Status)</span></td>
+                        <td class="text-end">
+                            @if (a.Status == AppointmentStatus.Pending)
+                            {
+                                <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                            }
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@a.Id">İncele</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

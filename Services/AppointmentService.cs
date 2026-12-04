@@ -28,6 +28,7 @@ public interface IAppointmentService
     Task<AppointmentResult> ApproveAsync(int appointmentId, string? restrictToVeterinarianUserId = null);
     Task<AppointmentResult> RejectAsync(int appointmentId, string? reason, string? restrictToVeterinarianUserId = null);
     Task<AppointmentResult> CompleteAsync(int appointmentId, string? note, string? restrictToVeterinarianUserId = null);
+    Task<AppointmentResult> UpdateNoteAsync(int appointmentId, string? note, string? restrictToVeterinarianUserId = null);
 }
 
 public class AppointmentService : IAppointmentService
@@ -247,6 +248,18 @@ public class AppointmentService : IAppointmentService
             return AppointmentResult.Fail("Yalnızca onaylanmış randevu tamamlanabilir.");
 
         a.Status = AppointmentStatus.Completed;
+        a.ExaminationNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        await _db.SaveChangesAsync();
+        return AppointmentResult.Ok(a);
+    }
+
+    public async Task<AppointmentResult> UpdateNoteAsync(int appointmentId, string? note, string? restrictToVeterinarianUserId = null)
+    {
+        var a = await LoadForStaffAsync(appointmentId, restrictToVeterinarianUserId);
+        if (a == null) return AppointmentResult.Fail("Randevu bulunamadı.");
+        if (a.Status != AppointmentStatus.Completed)
+            return AppointmentResult.Fail("Muayene notu yalnızca tamamlanmış randevularda düzenlenebilir.");
+
         a.ExaminationNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
         await _db.SaveChangesAsync();
         return AppointmentResult.Ok(a);

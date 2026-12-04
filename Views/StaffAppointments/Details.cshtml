@@ -1,0 +1,133 @@
+@using VetKlinik.ViewModels
+@using VetKlinik.Models
+@model StaffAppointmentDetailsViewModel
+@{
+    var a = Model.Appointment;
+    ViewData["Title"] = "Randevu Detayı";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<h1>Randevu Detayı</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="row">
+    <div class="col-md-7">
+        <dl class="row">
+            <dt class="col-sm-4">Durum</dt>
+            <dd class="col-sm-8"><span class="badge @AppointmentDisplay.StatusBadge(a.Status)">@AppointmentDisplay.StatusText(a.Status)</span></dd>
+
+            <dt class="col-sm-4">Hayvan</dt>
+            <dd class="col-sm-8">@a.Pet?.Name (@a.Pet?.Species@(string.IsNullOrEmpty(a.Pet?.Breed) ? "" : ", " + a.Pet!.Breed))</dd>
+
+            <dt class="col-sm-4">Sahibi</dt>
+            <dd class="col-sm-8">@a.Pet?.Owner?.FullName (@a.Pet?.Owner?.Email)</dd>
+
+            <dt class="col-sm-4">Hizmet</dt>
+            <dd class="col-sm-8">@a.VetService?.Name</dd>
+
+            <dt class="col-sm-4">Veteriner</dt>
+            <dd class="col-sm-8">@a.Veterinarian?.FullName</dd>
+
+            <dt class="col-sm-4">Tarih / Saat</dt>
+            <dd class="col-sm-8">@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm") (@a.DurationMinutes dk)</dd>
+
+            <dt class="col-sm-4">Ücret</dt>
+            <dd class="col-sm-8">@a.Price.ToString("N2") ₺</dd>
+
+            @if (!string.IsNullOrEmpty(a.RejectionReason))
+            {
+                <dt class="col-sm-4">Ret Nedeni</dt>
+                <dd class="col-sm-8">@a.RejectionReason</dd>
+            }
+            @if (!string.IsNullOrEmpty(a.ExaminationNote))
+            {
+                <dt class="col-sm-4">Muayene Notu</dt>
+                <dd class="col-sm-8" style="white-space:pre-line">@a.ExaminationNote</dd>
+            }
+        </dl>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">İşlemler</div>
+            <div class="card-body">
+
+                @if (a.Status == AppointmentStatus.Pending)
+                {
+                    <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="mb-4">
+                        <button type="submit" class="btn btn-success">Onayla</button>
+                    </form>
+
+                    <form asp-action="Reject" asp-route-id="@a.Id" method="post">
+                        <label class="form-label" for="reason">Ret nedeni (opsiyonel)</label>
+                        <textarea name="reason" id="reason" class="form-control mb-2" rows="2" maxlength="250"></textarea>
+                        <button type="submit" class="btn btn-danger">Reddet</button>
+                    </form>
+                }
+                else if (a.Status == AppointmentStatus.Approved)
+                {
+                    <form asp-action="Complete" asp-route-id="@a.Id" method="post">
+                        <label class="form-label" for="note">Muayene notu</label>
+                        <textarea name="note" id="note" class="form-control mb-2" rows="5" maxlength="2000"
+                                  placeholder="Bulgular, uygulanan tedavi, öneriler..."></textarea>
+                        <button type="submit" class="btn btn-primary">Randevuyu Tamamla</button>
+                    </form>
+                }
+                else if (a.Status == AppointmentStatus.Completed)
+                {
+                    <form asp-action="UpdateNote" asp-route-id="@a.Id" method="post">
+                        <label class="form-label" for="note">Muayene notunu düzenle</label>
+                        <textarea name="note" id="note" class="form-control mb-2" rows="5" maxlength="2000">@a.ExaminationNote</textarea>
+                        <button type="submit" class="btn btn-outline-primary">Notu Güncelle</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Bu randevu için yapılacak bir işlem yok.</p>
+                }
+
+                @if (isAdmin)
+                {
+                    <hr />
+                    <form asp-action="Delete" asp-route-id="@a.Id" method="post"
+                          onsubmit="return confirm('Bu randevu kalıcı olarak silinecek. Emin misiniz?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Randevuyu Sil</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mt-4">@a.Pet?.Name - Önceki Muayeneler</h4>
+@if (!Model.History.Any())
+{
+    <p class="text-muted">Tamamlanmış önceki muayene kaydı yok.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead><tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Not</th></tr></thead>
+        <tbody>
+            @foreach (var h in Model.History)
+            {
+                <tr>
+                    <td>@h.StartTime.ToString("dd.MM.yyyy")</td>
+                    <td>@h.VetService?.Name</td>
+                    <td>@h.Veterinarian?.FullName</td>
+                    <td style="white-space:pre-line">@h.ExaminationNote</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
