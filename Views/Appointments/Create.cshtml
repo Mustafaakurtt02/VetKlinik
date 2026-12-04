@@ -59,8 +59,8 @@
 @section Scripts {
     <script>
     (function () {
-        const vetsUrl = '@Url.Action("VeterinariansForService")';
-        const slotsUrl = '@Url.Action("Slots")';
+        const vetsUrl = '@Url.Content("~/api/veterinarians")';
+        const slotsBase = '@Url.Content("~/api/veterinarians")';
 
         const service = document.getElementById('serviceId');
         const vet = document.getElementById('vetId');
@@ -105,7 +105,7 @@
                 const list = await r.json();
                 if (!list.length) { setOptions(vet, 'Bu hizmeti veren müsait hekim yok', []); return; }
                 setOptions(vet, 'Hekim seçin', list.map(function (v) {
-                    return { value: v.id, text: v.name + (v.specialties ? ' - ' + v.specialties : '') };
+                    return { value: v.id, text: v.fullName + (v.specialties ? ' - ' + v.specialties : '') };
                 }));
                 vet.disabled = false;
             } catch (e) {
@@ -125,11 +125,12 @@
 
             hint.textContent = 'Yükleniyor...';
             try {
-                const url = slotsUrl + '?veterinarianId=' + encodeURIComponent(vet.value)
-                          + '&serviceId=' + encodeURIComponent(service.value)
+                const url = slotsBase + '/' + encodeURIComponent(vet.value) + '/slots?serviceId=' + encodeURIComponent(service.value)
                           + '&date=' + encodeURIComponent(date.value);
                 const r = await fetch(url);
-                const list = await r.json();
+                if (!r.ok) { hint.textContent = 'Saatler yüklenemedi.'; return; }
+                const data = await r.json();
+                const list = data.slots;
 
                 if (!list.length) { hint.textContent = 'Bu tarihte uygun saat yok. Başka bir gün deneyin.'; return; }
                 hint.textContent = 'Bir saat seçin:';
@@ -142,7 +143,7 @@
                     b.addEventListener('click', function () {
                         slots.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
                         b.classList.add('active');
-                        start.value = s.value;
+                        start.value = s.start;
                         submit.disabled = false;
                     });
                     slots.appendChild(b);

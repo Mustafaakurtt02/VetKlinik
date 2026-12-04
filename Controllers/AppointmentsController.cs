@@ -97,33 +97,4 @@ public class AppointmentsController : Controller
         else TempData["Hata"] = result.Error;
         return RedirectToAction(nameof(Index));
     }
-
-    // ---------- Formun kullandığı JSON uçları ----------
-    // Seçilen hizmeti veren (ve müsaitlik girmiş) hekimler
-    [HttpGet]
-    public async Task<IActionResult> VeterinariansForService(int serviceId)
-    {
-        var vets = await _db.Veterinarians
-            .Where(v => v.VeterinarianServices.Any(vs => vs.VetServiceId == serviceId) && v.Availabilities.Any())
-            .OrderBy(v => v.FullName)
-            .Select(v => new { id = v.Id, name = v.FullName, specialties = v.Specialties })
-            .ToListAsync();
-        return Json(vets);
-    }
-
-    // Seçilen hekim + hizmet + gün için boş saatler
-    [HttpGet]
-    public async Task<IActionResult> Slots(int veterinarianId, int serviceId, string date)
-    {
-        if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out var day))
-            return Json(Array.Empty<object>());
-
-        var slots = await _appointments.GetAvailableSlotsAsync(veterinarianId, serviceId, day);
-        return Json(slots.Select(s => new
-        {
-            value = s.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture),
-            label = s.ToString("HH:mm", CultureInfo.InvariantCulture)
-        }));
-    }
 }
