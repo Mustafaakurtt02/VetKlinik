@@ -1,0 +1,19 @@
+@model VetKlinik.ViewModels.VaccinationFormViewModel
+
+<div class="mb-3">
+    <label asp-for="VaccineName" class="form-label">Aşı Adı</label>
+    <input asp-for="VaccineName" class="form-control" placeholder="Örn: Karma aşı, Kuduz aşısı" />
+    <span asp-validation-for="VaccineName" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="DateGiven" class="form-label">Yapıldığı Tarih</label>
+    <input asp-for="DateGiven" class="form-control" />
+    <span asp-validation-for="DateGiven" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="NextDoseDate" class="form-label">Sonraki Doz Tarihi (opsiyonel)</label>
+    <input asp-for="NextDoseDate" class="form-control" />
+    <span asp-validation-for="NextDoseDate" class="text-danger"></span>
+</div>

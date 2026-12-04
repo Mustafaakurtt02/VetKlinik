@@ -1,0 +1,67 @@
+@model VetKlinik.Models.Pet
+@{
+    ViewData["Title"] = Model.Name + " - Aşılar";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<h1>@Model.Name <small class="text-muted fs-5">@Model.Species · Sahibi: @Model.Owner?.FullName</small></h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+<p><a class="btn btn-primary" asp-action="Create" asp-route-petId="@Model.Id">Yeni Aşı Kaydı</a></p>
+
+@if (!Model.Vaccinations.Any())
+{
+    <p>Bu hayvan için aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Aşı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model.Vaccinations.OrderByDescending(v => v.DateGiven))
+            {
+                <tr>
+                    <td>@v.VaccineName</td>
+                    <td>@v.DateGiven.ToString("dd.MM.yyyy")</td>
+                    <td>@(v.NextDoseDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td>
+                        @if (v.NextDoseDate is null)
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                        else if (v.NextDoseDate < today)
+                        {
+                            <span class="badge bg-danger">Gecikmiş</span>
+                        }
+                        else if (v.NextDoseDate <= today.AddDays(30))
+                        {
+                            <span class="badge bg-warning text-dark">Yaklaşıyor</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Planlandı</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@v.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Hayvan Listesine Dön</a>

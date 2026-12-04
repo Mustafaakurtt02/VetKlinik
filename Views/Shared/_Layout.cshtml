@@ -35,6 +35,12 @@
                                     <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
                                 </li>
                             }
+                            @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtları</a>
+                                </li>
+                            }
                             <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
