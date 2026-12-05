@@ -93,9 +93,37 @@ erDiagram
         string ExaminationNote
     }
 ```
+## Güvenlik Testleri
 ![İkinci üye başkasının hayvanına erişmeye çalışıyor](docs/images/guvenlık-testi1.png)
 ![Veteriner Admin sayfasına giremiyor](docs/images/guvenlık2.png)
-## Güvenlik Testleri
 
 
+### MCP Inspector ile test
+
+Test için MCP Inspector kullanılmıştır (`npx @modelcontextprotocol/inspector`).
+Bağlantı: Streamable HTTP, `http://localhost:5179/mcp`, `Authorization: Bearer <token>` başlığı.
+
+**Üye hesabıyla araç listesi**
+
+![Üye hesabıyla görünen 5 MCP aracı](docs/images/mcp-arac-listesi.png)
+
+**hizmetleri_listele**: klinikteki hizmetler ve süreleri
+
+![hizmetleri_listele sonucu](docs/images/mcp-hizmetleri-listele.png)
+
+**hayvanlarim_listele**: yalnızca giriş yapan kullanıcının hayvanları
+
+![hayvanlarim_listele sonucu](docs/images/mcp-hayvanlarim-listele.png)
+
+**uygun_saatler**: seçilen hizmet için o gün boş olan hekimler ve saatler
+
+![uygun_saatler sonucu](docs/images/mcp-uygun-saatler.png)
+
+**randevu_olustur**: randevu "Bekliyor" durumunda oluşturulur
+
+![Başarılı randevu oluşturma](docs/images/mcp-randevu-olustur-basarili.png)
+
+**randevu_olustur (çakışma)**: aynı saat tekrar istenince çakışmanın nedeni açıklanır
+
+![Çakışma mesajı](docs/images/mcp-randevu-cakisma.png)
 

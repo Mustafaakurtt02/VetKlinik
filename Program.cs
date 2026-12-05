@@ -4,6 +4,11 @@ using VetKlinik.Data;
 using VetKlinik.Models;
 using System.Globalization;
 using VetKlinik.Services;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
 public partial class Program
 {
     private static async Task Main(string[] args)
@@ -50,6 +55,32 @@ public partial class Program
         return Task.CompletedTask;
     };
 });
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
+builder.Services.AddSingleton(jwt);
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidateLifetime = true,
+            NameClaimType = ClaimTypes.Name,
+            RoleClaimType = ClaimTypes.Role
+        };
+    });
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .AddAuthorizationFilters()
+    .WithToolsFromAssembly();
+    
+
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.
@@ -81,6 +112,11 @@ public partial class Program
            .WithStaticAssets();
         using (var scope = app.Services.CreateScope())
             await SeedData.InitializeAsync(scope.ServiceProvider);
+            
+        app.MapMcp("/mcp").RequireAuthorization(new AuthorizeAttribute
+{
+    AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme
+});    
         app.Run();
     }
 }

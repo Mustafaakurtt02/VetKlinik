@@ -54,23 +54,11 @@ public class VeterinariansApiController : ControllerBase
         if (!await _db.VetServices.AnyAsync(s => s.Id == serviceId))
             return Problem(statusCode: 404, title: "Hizmet bulunamadı.");
 
-        // O günün haftanın gününde müsaitlik girmiş ve bu hizmeti veren hekimler
-        var day = date.Value.DayOfWeek;
-        var vets = await _db.Veterinarians
-            .Where(v => v.VeterinarianServices.Any(vs => vs.VetServiceId == serviceId)
-                        && v.Availabilities.Any(a => a.DayOfWeek == day))
-            .OrderBy(v => v.FullName)
-            .Select(v => new { v.Id, v.FullName })
-            .ToListAsync();
-
-        var result = new List<AvailableSlotsDto>();
-        foreach (var vet in vets)
-        {
-            // Çakışma ve süre hesabı servis katmanında (tek yerde)
-            var slots = await _appointments.GetAvailableSlotsAsync(vet.Id, serviceId, date.Value);
-            if (slots.Count > 0)
-                result.Add(new AvailableSlotsDto(vet.Id, vet.FullName, ToSlotDtos(slots)));
-        }
+        // Hekim + boş saat hesabı servis katmanında (MCP aracı da aynısını kullanır)
+        var available = await _appointments.GetAvailableVeterinariansAsync(serviceId, date.Value);
+        var result = available
+            .Select(a => new AvailableSlotsDto(a.VeterinarianId, a.VeterinarianName, ToSlotDtos(a.Slots)))
+            .ToList();
         return Ok(result);
     }
 

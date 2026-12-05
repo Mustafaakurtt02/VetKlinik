@@ -16,10 +16,14 @@ public class AppointmentResult
     public static AppointmentResult Fail(string error) => new() { Success = false, Error = error };
 }
 
+// Bir hekimin belirli gün için boş saatleri
+public record VeterinarianSlots(int VeterinarianId, string VeterinarianName, List<DateTime> Slots);
+
 // Randevu iş mantığı TEK yerde. MVC, REST API ve MCP sunucusu hep bunu kullanacak.
 public interface IAppointmentService
 {
     Task<List<DateTime>> GetAvailableSlotsAsync(int veterinarianId, int serviceId, DateOnly date);
+    Task<List<VeterinarianSlots>> GetAvailableVeterinariansAsync(int serviceId, DateOnly date);
     Task<string?> ValidateSlotAsync(int petId, int veterinarianId, int serviceId, DateTime start);
     Task<AppointmentResult> CreateAsync(string ownerId, int petId, int veterinarianId, int serviceId, DateTime start);
     Task<AppointmentResult> CancelAsync(int appointmentId, string ownerId);
@@ -91,6 +95,29 @@ public class AppointmentService : IAppointmentService
                     result.Add(t);
                 t = t.AddMinutes(SlotStepMinutes);
             }
+        }
+        return result;
+    }
+
+    // ---------- Belirli gün + hizmet için uygun hekimler ve boş saatleri ----------
+    public async Task<List<VeterinarianSlots>> GetAvailableVeterinariansAsync(int serviceId, DateOnly date)
+    {
+        var day = date.DayOfWeek;
+
+        // Bu hizmeti veren ve o gün müsaitlik girmiş hekimler
+        var vets = await _db.Veterinarians
+            .Where(v => v.VeterinarianServices.Any(vs => vs.VetServiceId == serviceId)
+                        && v.Availabilities.Any(a => a.DayOfWeek == day))
+            .OrderBy(v => v.FullName)
+            .Select(v => new { v.Id, v.FullName })
+            .ToListAsync();
+
+        var result = new List<VeterinarianSlots>();
+        foreach (var vet in vets)
+        {
+            var slots = await GetAvailableSlotsAsync(vet.Id, serviceId, date);
+            if (slots.Count > 0)
+                result.Add(new VeterinarianSlots(vet.Id, vet.FullName, slots));
         }
         return result;
     }
