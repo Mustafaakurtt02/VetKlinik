@@ -1,0 +1,21 @@
+@model VetKlinik.Models.Clinic
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<h1>Klinik Sil</h1>
+<h5 class="text-danger">Bu kliniği silmek istediğinize emin misiniz?</h5>
+
+<dl class="row">
+    <dt class="col-sm-2">Klinik</dt>
+    <dd class="col-sm-10">@Model.Name</dd>
+    <dt class="col-sm-2">Adres</dt>
+    <dd class="col-sm-10">@Model.Address</dd>
+    <dt class="col-sm-2">Saatler</dt>
+    <dd class="col-sm-10">@Model.OpeningTime.ToString("HH:mm") - @Model.ClosingTime.ToString("HH:mm")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

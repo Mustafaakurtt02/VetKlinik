@@ -1,0 +1,16 @@
+@model VetKlinik.Models.Clinic
+@{
+    ViewData["Title"] = "Yeni Klinik";
+}
+
+<h1>Yeni Klinik</h1>
+
+<form asp-action="Create" method="post">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

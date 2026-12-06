@@ -1,0 +1,34 @@
+@model VetKlinik.Models.Clinic
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label">Klinik Adı</label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Address" class="form-label">Adres</label>
+    <input asp-for="Address" class="form-control" />
+    <span asp-validation-for="Address" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Phone" class="form-label">Telefon</label>
+    <input asp-for="Phone" class="form-control" />
+    <span asp-validation-for="Phone" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="OpeningTime" class="form-label">Açılış Saati</label>
+        <input asp-for="OpeningTime" class="form-control" />
+        <span asp-validation-for="OpeningTime" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ClosingTime" class="form-label">Kapanış Saati</label>
+        <input asp-for="ClosingTime" class="form-control" />
+        <span asp-validation-for="ClosingTime" class="text-danger"></span>
+    </div>
+</div>

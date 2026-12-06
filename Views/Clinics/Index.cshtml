@@ -1,0 +1,54 @@
+@model IEnumerable<VetKlinik.Models.Clinic>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<h1>Klinikler</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Uyari"] is string uyari)
+{
+    <div class="alert alert-warning">@uyari</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<p><a class="btn btn-primary" asp-action="Create">Yeni Klinik</a></p>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Klinik</th>
+                <th>Adres</th>
+                <th>Telefon</th>
+                <th>Çalışma Saatleri</th>
+                <th>Hizmet</th>
+                <th>Hekim</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Name</td>
+                    <td>@c.Address</td>
+                    <td>@c.Phone</td>
+                    <td>@c.OpeningTime.ToString("HH:mm") - @c.ClosingTime.ToString("HH:mm")</td>
+                    <td>@c.Services.Count</td>
+                    <td>@c.Veterinarians.Count</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.Id">Düzenle</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@c.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
