@@ -1,8 +1,123 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model VetKlinik.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Ana sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <div>
+        <h1>Dostunuzun muayenesi için randevu alın</h1>
+        <p class="hero-text">
+            Hizmeti, hekimi ve saati siz seçin. Randevunuz hekim onayına gider,
+            durumunu Randevularım sayfasından izlersiniz. Aşı takvimi de hep elinizin altında.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            @if (User.IsInRole("Uye"))
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Appointments" asp-action="Create">Randevu al</a>
+                <a class="btn btn-outline-primary btn-lg" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+            }
+            else if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="StaffAppointments" asp-action="Index">Randevuları yönet</a>
+                <a class="btn btn-outline-primary btn-lg" asp-controller="Vaccinations" asp-action="Index">Aşı kayıtları</a>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Kayıt ol ve randevu al</a>
+                <a class="btn btn-outline-primary btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş yap</a>
+            }
+        </div>
+    </div>
+
+    <aside class="booklet" aria-label="Hizmetler ve ücretler">
+        <span class="booklet-tab">Güncel fiyatlar</span>
+        <h2>Hizmetler ve ücretler</h2>
+
+        @if (!Model.Services.Any())
+        {
+            <p class="text-muted mb-0">Hizmet listesi yakında eklenecek.</p>
+        }
+        else
+        {
+            <ul class="price-list">
+                @foreach (var s in Model.Services)
+                {
+                    <li>
+                        <span class="name">@s.Name</span>
+                        <span class="meta">@s.DurationMinutes dk</span>
+                        <span class="dots" aria-hidden="true"></span>
+                        <span class="price">@s.Price.ToString("N2") ₺</span>
+                    </li>
+                }
+            </ul>
+        }
+    </aside>
+</section>
+
+<section class="section">
+    <h2>Randevu üç adımda</h2>
+    <div class="steps">
+        <div>
+            <div class="step-no">1</div>
+            <h3>Hayvanınızı ekleyin</h3>
+            <p>Adı, türü ve doğum tarihiyle kaydedin. İsterseniz fotoğraf da yükleyin.</p>
+        </div>
+        <div>
+            <div class="step-no">2</div>
+            <h3>Hizmet, hekim ve saati seçin</h3>
+            <p>Yalnızca hekimin boş olduğu saatler listelenir.</p>
+        </div>
+        <div>
+            <div class="step-no">3</div>
+            <h3>Onayı bekleyin</h3>
+            <p>Hekim randevunuzu onaylar. Durumunu Randevularım sayfasından görürsünüz.</p>
+        </div>
+    </div>
+</section>
+
+@if (Model.Veterinarians.Any())
+{
+    <section class="section">
+        <h2>Hekimlerimiz</h2>
+        <ul class="vet-list mt-3">
+            @foreach (var v in Model.Veterinarians)
+            {
+                <li>
+                    <span class="vet-name">@v.FullName</span>
+                    @if (!string.IsNullOrWhiteSpace(v.Specialties))
+                    {
+                        <span class="vet-spec">@v.Specialties</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@if (Model.Clinic != null)
+{
+    <section class="section">
+        <h2>@Model.Clinic.Name</h2>
+        <dl class="clinic-info mt-3">
+            <div>
+                <dt>Çalışma saatleri</dt>
+                <dd>@Model.Clinic.OpeningTime.ToString("HH:mm") - @Model.Clinic.ClosingTime.ToString("HH:mm")</dd>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.Clinic.Address))
+            {
+                <div>
+                    <dt>Adres</dt>
+                    <dd>@Model.Clinic.Address</dd>
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Clinic.Phone))
+            {
+                <div>
+                    <dt>Telefon</dt>
+                    <dd>@Model.Clinic.Phone</dd>
+                </div>
+            }
+        </dl>
+    </section>
+}

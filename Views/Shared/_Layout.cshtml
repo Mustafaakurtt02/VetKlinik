@@ -1,78 +1,82 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string c) => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) ? " active" : "";
+    bool isAdmin = User.IsInRole("Admin");
+    bool isStaff = isAdmin || User.IsInRole("Veteriner");
+    bool isMember = User.IsInRole("Uye");
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetKlinik</title>
-    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark site-nav">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="#12284b">
+                            <ellipse cx="12" cy="16.2" rx="4.6" ry="3.7" />
+                            <ellipse cx="5.2" cy="11" rx="1.9" ry="2.6" />
+                            <ellipse cx="9.3" cy="6.6" rx="1.9" ry="2.7" />
+                            <ellipse cx="14.7" cy="6.6" rx="1.9" ry="2.7" />
+                            <ellipse cx="18.8" cy="11" rx="1.9" ry="2.6" />
+                        </svg>
+                    </span>
+                    VetKlinik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç veya kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.IsInRole("Admin"))
-                            {
-                                <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Services" asp-action="Index">Hizmetler</a>
-                                </li>
-                                <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
-                                </li>
-                                <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Clinics" asp-action="Index">Klinikler</a>
-                                </li>
-                            }
-                            @if (User.IsInRole("Uye"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
-                                </li>
-                            }
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Appointments" asp-action="Index">Randevularım</a>
-                            </li>
-                            @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtları</a>
-                                </li>
-                            }
-                            <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="StaffAppointments" asp-action="Index">Randevular</a>
-                            </li>
-                            <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link@(Active("Home"))" asp-area="" asp-controller="Home" asp-action="Index">Ana sayfa</a>
                         </li>
+
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link@(Active("Clinics"))" asp-area="" asp-controller="Clinics" asp-action="Index">Klinikler</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("Services"))" asp-area="" asp-controller="Services" asp-action="Index">Hizmetler</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("Veterinarians"))" asp-area="" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a></li>
+                        }
+                        @if (isStaff)
+                        {
+                            <li class="nav-item"><a class="nav-link@(Active("StaffAppointments"))" asp-area="" asp-controller="StaffAppointments" asp-action="Index">Randevular</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("Vaccinations"))" asp-area="" asp-controller="Vaccinations" asp-action="Index">Aşı kayıtları</a></li>
+                        }
+                        @if (isMember)
+                        {
+                            <li class="nav-item"><a class="nav-link@(Active("Pets"))" asp-area="" asp-controller="Pets" asp-action="Index">Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("Appointments"))" asp-area="" asp-controller="Appointments" asp-action="Index">Randevularım</a></li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="container">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>© 2026 VetKlinik</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

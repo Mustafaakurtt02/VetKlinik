@@ -1,31 +1,266 @@
-html {
-  font-size: 14px;
+/* VetKlinik tema: damga mürekkebi mavisi + etiket sarısı, aşı karnesi teması */
+
+:root {
+  --ink: #1b3a6b;
+  --ink-dark: #12284b;
+  --tag: #f4c542;
+  --paper: #f6f8fb;
+  --line: #dde3ec;
+  --text: #1f2937;
+  --muted: #5f6b7d;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+
+  /* Bootstrap'in kendi renk değişkenlerini temaya bağla */
+  --bs-primary: #1b3a6b;
+  --bs-primary-rgb: 27, 58, 107;
+  --bs-link-color: #1b3a6b;
+  --bs-link-color-rgb: 27, 58, 107;
+  --bs-link-hover-color: #12284b;
+  --bs-link-hover-color-rgb: 18, 40, 75;
+  --bs-body-color: #1f2937;
+  --bs-body-bg: #f6f8fb;
+  --bs-body-font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --bs-border-color: #dde3ec;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
+html { position: relative; min-height: 100%; font-size: 16px; }
 
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+main { flex: 1; padding-top: 2rem; padding-bottom: 1rem; }
+
+h1, h2, h3, h4, .display-font {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--ink-dark);
+}
+h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 1.25rem; font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h4, h5 { font-weight: 700; }
+
+/* Klavye odağı her zaman görünür */
+:focus-visible { outline: 3px solid rgba(244, 197, 66, 0.95); outline-offset: 2px; }
+
+/* ---------- Gezinme çubuğu ---------- */
+.site-nav {
+  background: var(--ink-dark);
+  border-bottom: 3px solid var(--tag);
+  padding-top: .6rem;
+  padding-bottom: .6rem;
+}
+.site-nav .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #fff;
+}
+.brand-mark {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--tag);
+  display: inline-grid;
+  place-items: center;
+}
+.site-nav .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 600;
+  padding: .45rem .85rem;
+  border-radius: 6px;
+}
+.site-nav .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.site-nav .nav-link.active { color: #fff; background: rgba(255, 255, 255, 0.14); }
+.site-nav .navbar-text { color: rgba(255, 255, 255, 0.85); font-weight: 600; }
+
+/* ---------- Düğmeler ---------- */
+.btn { border-radius: 6px; font-weight: 700; }
+.btn-primary {
+  --bs-btn-bg: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-bg: var(--ink-dark);
+  --bs-btn-hover-border-color: var(--ink-dark);
+  --bs-btn-active-bg: var(--ink-dark);
+  --bs-btn-active-border-color: var(--ink-dark);
+  --bs-btn-disabled-bg: var(--ink);
+  --bs-btn-disabled-border-color: var(--ink);
+  --bs-btn-focus-shadow-rgb: 27, 58, 107;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-bg: var(--ink);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-bg: var(--ink);
+  --bs-btn-active-border-color: var(--ink);
+  --bs-btn-focus-shadow-rgb: 27, 58, 107;
+}
+.nav-pills { --bs-nav-pills-link-active-bg: var(--ink); }
+.nav-pills .nav-link { font-weight: 600; border-radius: 6px; }
+
+/* ---------- Form ---------- */
+.form-control, .form-select { border-radius: 6px; border-color: #c4cddb; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 .2rem rgba(27, 58, 107, 0.18);
+}
+.form-check-input:checked { background-color: var(--ink); border-color: var(--ink); }
+.form-label { font-weight: 700; margin-bottom: .3rem; }
+.form-text { color: var(--muted); }
+
+/* ---------- Tablo, kart, uyarı, rozet ---------- */
+.table { --bs-table-bg: #fff; --bs-table-striped-bg: #f3f6fa; }
+.table thead th {
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.card { border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
+.card-header { background: #fff; font-weight: 700; }
+.alert { border-radius: 8px; }
+.badge { font-weight: 700; }
+dt { color: var(--muted); font-weight: 700; }
+
+/* ---------- Ana sayfa ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 3.5rem;
+  align-items: center;
+  padding: 2.5rem 0 3rem;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 4.8vw, 3.5rem);
+  font-weight: 700;
+  margin-bottom: 1.1rem;
+}
+.hero-text { font-size: 1.15rem; color: var(--muted); max-width: 46ch; }
+
+/* Aşı karnesi sayfası: dikişli sırt + noktalı fiyat listesi */
+.booklet {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 14px solid var(--ink);
+  border-radius: 6px 18px 18px 6px;
+  padding: 1.9rem 1.75rem 1.4rem;
+}
+.booklet::before {
+  content: "";
+  position: absolute;
+  top: 14px; bottom: 14px; left: -8px;
+  border-left: 2px dashed rgba(255, 255, 255, 0.55);
+}
+.booklet-tab {
+  position: absolute;
+  top: -13px; right: 22px;
+  background: var(--tag);
+  color: var(--ink-dark);
+  font-weight: 700;
+  font-size: .85rem;
+  padding: .25rem .8rem;
+  border-radius: 6px;
+}
+.booklet h2 { font-size: 1.3rem; margin-bottom: .75rem; }
+.price-list { list-style: none; margin: 0; padding: 0; }
+.price-list li {
+  display: flex;
+  align-items: baseline;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.price-list li:last-child { border-bottom: 0; }
+.price-list .name { font-weight: 700; }
+.price-list .meta { color: var(--muted); font-size: .9rem; margin-left: .5rem; white-space: nowrap; }
+.price-list .dots {
+  flex: 1;
+  min-width: 1rem;
+  margin: 0 .6rem;
+  border-bottom: 2px dotted #b6c0cf;
+  transform: translateY(-4px);
+}
+.price-list .price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Üç adım: gerçek bir sıra olduğu için numaralı */
+.section { padding: 2rem 0 .5rem; }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 2px solid var(--ink);
+  margin-top: 1rem;
+}
+.steps > div { padding: 1.25rem 1.5rem 1.25rem 0; }
+.steps > div + div { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.step-no {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: .5rem;
+}
+.steps h3 { font-size: 1.15rem; margin-bottom: .35rem; }
+.steps p { color: var(--muted); margin: 0; }
+
+.vet-list {
+  list-style: none;
+  padding: 0; margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 2.5rem;
+}
+.vet-list li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.vet-list .vet-name { font-weight: 700; display: block; }
+.vet-list .vet-spec { color: var(--muted); }
+
+.clinic-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem 2.5rem;
+  margin: 0;
+}
+.clinic-info div { border-top: 2px solid var(--ink); padding-top: .6rem; }
+.clinic-info dd { margin: 0; font-weight: 600; }
+
+/* ---------- Giriş / Kayıt ---------- */
+.auth-wrap {
+  max-width: 440px;
+  margin: 1.5rem auto 2rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 2rem;
+}
+.auth-wrap h1 { font-size: 1.8rem; }
+
+/* ---------- Alt bilgi ---------- */
+.site-footer {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .9rem;
+  padding: 1.25rem 0;
+  margin-top: 3rem;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* ---------- Mobil ---------- */
+@media (max-width: 880px) {
+  .hero { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 1.25rem; }
+}
+@media (max-width: 760px) {
+  .steps { grid-template-columns: 1fr; }
+  .steps > div, .steps > div + div { padding: 1.1rem 0; border-left: 0; }
+  .steps > div + div { border-top: 1px solid var(--line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

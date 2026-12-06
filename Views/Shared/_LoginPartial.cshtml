@@ -1,28 +1,31 @@
-﻿@using VetKlinik.Models
 @using Microsoft.AspNetCore.Identity
-
+@using VetKlinik.Models
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
-@if (SignInManager.IsSignedIn(User))
-{
-    <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li>
-}
-else
-{
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
-}
+<ul class="navbar-nav align-items-lg-center">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var current = await UserManager.GetUserAsync(User);
+        var display = !string.IsNullOrWhiteSpace(current?.FullName) ? current!.FullName : User.Identity?.Name;
+
+        <li class="nav-item">
+            <span class="navbar-text me-lg-3">@display</span>
+        </li>
+        <li class="nav-item">
+            <form class="d-inline" method="post" asp-area="Identity" asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button type="submit" class="btn btn-outline-light btn-sm">Çıkış yap</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Giriş yap</a>
+        </li>
+        <li class="nav-item">
+            <a class="btn btn-warning btn-sm ms-lg-2" asp-area="Identity" asp-page="/Account/Register">Kayıt ol</a>
+        </li>
+    }
 </ul>
