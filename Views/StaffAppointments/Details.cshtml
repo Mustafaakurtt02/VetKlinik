@@ -98,7 +98,7 @@
                 {
                     <hr />
                     <form asp-action="Delete" asp-route-id="@a.Id" method="post"
-                          onsubmit="return confirm('Bu randevu kalıcı olarak silinecek. Emin misiniz?');">
+                          data-confirm="Bu randevu kalıcı olarak silinecek. Emin misiniz?">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Randevuyu Sil</button>
                     </form>
                 }

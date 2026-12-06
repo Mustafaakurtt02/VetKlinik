@@ -52,106 +52,127 @@
         <input type="hidden" name="start" id="start" />
     </div>
 
+    <div id="summary" class="alert alert-info d-none" role="status"></div>
+
     <button type="submit" id="submitBtn" class="btn btn-primary" disabled>Randevu Al</button>
     <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
 </form>
 
 @section Scripts {
     <script>
-    (function () {
-        const vetsUrl = '@Url.Content("~/api/veterinarians")';
-        const slotsBase = '@Url.Content("~/api/veterinarians")';
+    $(function () {
+        // REST API: GET /api/veterinarians?serviceId=...  ve  GET /api/veterinarians/{id}/slots?serviceId=...&date=...
+        var apiUrl = '@Url.Content("~/api/veterinarians")';
 
-        const service = document.getElementById('serviceId');
-        const vet = document.getElementById('vetId');
-        const date = document.getElementById('date');
-        const slots = document.getElementById('slots');
-        const start = document.getElementById('start');
-        const submit = document.getElementById('submitBtn');
-        const hint = document.getElementById('slotHint');
+        var $service = $('#serviceId');
+        var $vet = $('#vetId');
+        var $date = $('#date');
+        var $slots = $('#slots');
+        var $start = $('#start');
+        var $submit = $('#submitBtn');
+        var $hint = $('#slotHint');
+        var $summary = $('#summary');
 
         function pad(n) { return String(n).padStart(2, '0'); }
         function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
         // Tarih seçimi: bugünden itibaren 60 gün
-        const today = new Date();
-        const max = new Date();
+        var today = new Date();
+        var max = new Date();
         max.setDate(max.getDate() + 60);
-        date.min = ymd(today);
-        date.max = ymd(max);
+        $date.attr({ min: ymd(today), max: ymd(max) });
 
         function clearSlots(message) {
-            slots.replaceChildren();
-            start.value = '';
-            submit.disabled = true;
-            hint.textContent = message || '';
+            $slots.empty();
+            $start.val('');
+            $submit.prop('disabled', true);
+            $summary.addClass('d-none').text('');
+            $hint.text(message || '');
         }
 
-        function setOptions(select, placeholder, items) {
-            select.replaceChildren(new Option(placeholder, ''));
-            items.forEach(function (i) { select.add(new Option(i.text, i.value)); });
+        function setOptions($select, placeholder, items) {
+            $select.empty().append($('<option>').val('').text(placeholder));
+            $.each(items, function (_, item) {
+                $select.append($('<option>').val(item.value).text(item.text));
+            });
         }
 
-        service.addEventListener('change', async function () {
+        // 1) Hizmet seçilince o hizmeti veren hekimleri getir
+        $service.on('change', function () {
             clearSlots();
-            date.value = '';
-            date.disabled = true;
-            vet.disabled = true;
+            $date.val('').prop('disabled', true);
+            $vet.prop('disabled', true);
 
-            if (!service.value) { setOptions(vet, 'Önce hizmet seçin', []); return; }
-
-            try {
-                const r = await fetch(vetsUrl + '?serviceId=' + encodeURIComponent(service.value));
-                const list = await r.json();
-                if (!list.length) { setOptions(vet, 'Bu hizmeti veren müsait hekim yok', []); return; }
-                setOptions(vet, 'Hekim seçin', list.map(function (v) {
-                    return { value: v.id, text: v.fullName + (v.specialties ? ' - ' + v.specialties : '') };
-                }));
-                vet.disabled = false;
-            } catch (e) {
-                setOptions(vet, 'Hekimler yüklenemedi', []);
+            if (!$service.val()) {
+                setOptions($vet, 'Önce hizmet seçin', []);
+                return;
             }
-        });
 
-        vet.addEventListener('change', function () {
-            clearSlots();
-            date.value = '';
-            date.disabled = !vet.value;
-        });
-
-        date.addEventListener('change', async function () {
-            clearSlots();
-            if (!vet.value || !service.value || !date.value) return;
-
-            hint.textContent = 'Yükleniyor...';
-            try {
-                const url = slotsBase + '/' + encodeURIComponent(vet.value) + '/slots?serviceId=' + encodeURIComponent(service.value)
-                          + '&date=' + encodeURIComponent(date.value);
-                const r = await fetch(url);
-                if (!r.ok) { hint.textContent = 'Saatler yüklenemedi.'; return; }
-                const data = await r.json();
-                const list = data.slots;
-
-                if (!list.length) { hint.textContent = 'Bu tarihte uygun saat yok. Başka bir gün deneyin.'; return; }
-                hint.textContent = 'Bir saat seçin:';
-
-                list.forEach(function (s) {
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'btn btn-outline-primary';
-                    b.textContent = s.label;
-                    b.addEventListener('click', function () {
-                        slots.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
-                        b.classList.add('active');
-                        start.value = s.start;
-                        submit.disabled = false;
+            $.getJSON(apiUrl, { serviceId: $service.val() })
+                .done(function (list) {
+                    if (!list.length) {
+                        setOptions($vet, 'Bu hizmeti veren hekim yok', []);
+                        return;
+                    }
+                    var items = $.map(list, function (v) {
+                        return { value: v.id, text: v.fullName + (v.specialties ? ' - ' + v.specialties : '') };
                     });
-                    slots.appendChild(b);
+                    setOptions($vet, 'Hekim seçin', items);
+                    $vet.prop('disabled', false);
+                })
+                .fail(function () {
+                    setOptions($vet, 'Hekimler yüklenemedi', []);
                 });
-            } catch (e) {
-                hint.textContent = 'Saatler yüklenemedi.';
-            }
         });
-    })();
+
+        // 2) Hekim seçilince tarih alanını aç
+        $vet.on('change', function () {
+            clearSlots();
+            $date.val('').prop('disabled', !$vet.val());
+        });
+
+        // 3) Tarih seçilince boş saatleri getir ve düğme olarak göster
+        $date.on('change', function () {
+            clearSlots();
+            if (!$vet.val() || !$service.val() || !$date.val()) return;
+
+            $hint.html('<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Yükleniyor...');
+
+            $.getJSON(apiUrl + '/' + encodeURIComponent($vet.val()) + '/slots',
+                      { serviceId: $service.val(), date: $date.val() })
+                .done(function (data) {
+                    var list = data.slots;
+                    if (!list.length) {
+                        $hint.text('Bu tarihte uygun saat yok. Başka bir gün deneyin.');
+                        return;
+                    }
+                    $hint.text('Bir saat seçin:');
+                    $.each(list, function (_, s) {
+                        $('<button type="button" class="btn btn-outline-primary"></button>')
+                            .text(s.label)
+                            .attr('data-start', s.start)
+                            .appendTo($slots);
+                    });
+                })
+                .fail(function () {
+                    $hint.text('Saatler yüklenemedi.');
+                });
+        });
+
+        // 4) Saat düğmesine tıklanınca seçimi kaydet ve özetle
+        $slots.on('click', 'button', function () {
+            var $btn = $(this);
+            $slots.find('button').removeClass('active');
+            $btn.addClass('active');
+            $start.val($btn.attr('data-start'));
+            $submit.prop('disabled', false);
+
+            $summary
+                .removeClass('d-none')
+                .text($service.find('option:selected').text() + ' için '
+                      + $vet.find('option:selected').text().split(' - ')[0] + ', '
+                      + $date.val() + ' saat ' + $btn.text());
+        });
+    });
     </script>
 }

@@ -127,3 +127,28 @@ Bağlantı: Streamable HTTP, `http://localhost:5179/mcp`, `Authorization: Bearer
 
 ![Çakışma mesajı](docs/images/mcp-randevu-cakisma.png)
 
+## Front-End
+
+Arayüz ASP.NET Core MVC (Razor) sayfaları üzerine kurulmuştur. Kullanılan teknolojiler:
+
+| Teknoloji | Nerede kullanıldı |
+|---|---|
+| **Bootstrap 5** | Izgara düzeni (grid), gezinme çubuğu (navbar), form, tablo, kart, rozet, uyarı ve **modal** bileşenleri. Tema renkleri `site.css` içinde Bootstrap değişkenlerine bağlanmıştır |
+| **HTML5** | Anlamsal etiketler (`header`, `main`, `footer`, `section`, `aside`), `type="date"`, `type="time"`, `type="search"`, `required`, `maxlength`, `accept` ile tarayıcı tarafı kısıtlar |
+| **CSS3** | CSS değişkenleri (`:root`), Flexbox ve CSS Grid, `clamp()` ile akışkan yazı boyutu, mobil uyumlu (responsive) düzen, `prefers-reduced-motion` desteği |
+| **JavaScript** | `Date` ile tarih sınırları, DOM işlemleri, olay yönetimi |
+| **jQuery** | AJAX (`$.getJSON`), DOM işlemleri, olay yönetimi, animasyon (`fadeOut`) ve **jQuery Validation** (istemci tarafı form doğrulaması) |
+
+### jQuery kullanılan yerler
+
+- **Randevu alma sayfası** (`Views/Appointments/Create.cshtml`): Hizmet seçilince `$.getJSON` ile REST API'den (`/api/veterinarians?serviceId=`) hekimler, hekim ve tarih seçilince boş saatler (`/api/veterinarians/{id}/slots`) sayfa yenilenmeden getirilir. Saat düğmeleri dinamik oluşturulur, seçim özeti gösterilir.
+- **Genel davranışlar** (`wwwroot/js/site.js`):
+  - Başarı mesajları 5 saniye sonra `fadeOut` ile kaybolur.
+  - 6 satırdan uzun tablolara canlı arama kutusu eklenir (Türkçe karakter duyarlı).
+  - `maxlength` sınırı olan metin alanlarına karakter sayacı eklenir (ör. muayene notu).
+  - Silme ve iptal işlemlerinde Bootstrap modal ile onay istenir (`data-confirm`).
+- **Form doğrulaması:** `jquery-validation` ve `jquery-validation-unobtrusive` ile alanlar sunucuya gitmeden doğrulanır. Aynı kurallar sunucuda da (`ModelState`) tekrar kontrol edilir.
+
+### Responsive tasarım
+
+Site masaüstü ve mobil ekranlarda çalışır. Dar ekranda menü bir düğmenin arkasına katlanır, ana sayfadaki iki sütun alt alta geçer.

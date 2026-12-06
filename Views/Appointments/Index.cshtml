@@ -53,7 +53,7 @@ else
                             @if ((a.Status == VetKlinik.Models.AppointmentStatus.Pending || a.Status == VetKlinik.Models.AppointmentStatus.Approved) && a.StartTime > DateTime.Now)
                             {
                                 <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="d-inline"
-                                      onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                                      data-confirm="Randevuyu iptal etmek istediğinize emin misiniz?">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
                                 </form>
                             }
