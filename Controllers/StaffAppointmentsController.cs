@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -127,6 +128,43 @@ public class StaffAppointmentsController : Controller
         }
         var result = await _appointments.UpdateNoteAsync(id, note, Restrict);
         return Done(result, "Muayene notu güncellendi.", id);
+    }
+
+    // ---------- Ertele / hekim değiştir (sadece Admin) ----------
+    [Authorize(Roles = SeedData.Roles.Admin)]
+    public async Task<IActionResult> Reschedule(int id)
+    {
+        var a = await BaseQuery().FirstOrDefaultAsync(x => x.Id == id);
+        if (a == null) return NotFound();
+
+        if (a.Status != AppointmentStatus.Pending && a.Status != AppointmentStatus.Approved)
+        {
+            TempData["Hata"] = "Yalnızca 'Bekliyor' veya 'Onaylandı' durumundaki randevu ertelenebilir.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        return View(a);
+    }
+
+    [Authorize(Roles = SeedData.Roles.Admin)]
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reschedule(int id, int veterinarianId, string? start)
+    {
+        if (!DateTime.TryParseExact(start, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var startTime))
+        {
+            TempData["Hata"] = "Lütfen bir saat seçiniz.";
+            return RedirectToAction(nameof(Reschedule), new { id });
+        }
+
+        var result = await _appointments.RescheduleAsync(id, veterinarianId, startTime);
+        if (!result.Success)
+        {
+            TempData["Hata"] = result.Error;   // çakışmanın nedeni gösterilir
+            return RedirectToAction(nameof(Reschedule), new { id });
+        }
+
+        TempData["Mesaj"] = "Randevu güncellendi. Hekim onayı yeniden gerekiyor (Bekliyor).";
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     // ---------- Sil (sadece Admin) ----------

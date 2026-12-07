@@ -230,6 +230,25 @@ dt { color: var(--muted); font-weight: 700; }
 .clinic-info div { border-top: 2px solid var(--ink); padding-top: .6rem; }
 .clinic-info dd { margin: 0; font-weight: 600; }
 
+/* ---------- Yönetim paneli ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1.5rem 2rem;
+  margin: 1rem 0 2.5rem;
+}
+.stat { border-top: 2px solid var(--ink); padding-top: .6rem; }
+.stat.attention { border-top-color: var(--tag); border-top-width: 4px; }
+.stat .num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.stat .label { color: var(--muted); font-weight: 700; font-size: .9rem; }
+.panel-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+
 /* ---------- Giriş / Kayıt ---------- */
 .auth-wrap {
   max-width: 440px;

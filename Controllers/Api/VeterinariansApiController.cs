@@ -64,7 +64,7 @@ public class VeterinariansApiController : ControllerBase
 
     // GET /api/veterinarians/3/slots?serviceId=1&date=2026-12-07  -> tek hekimin boş saatleri
     [HttpGet("{id:int}/slots")]
-    public async Task<ActionResult<AvailableSlotsDto>> GetSlots(int id, [FromQuery] int serviceId, [FromQuery] DateOnly? date)
+    public async Task<ActionResult<AvailableSlotsDto>> GetSlots(int id, [FromQuery] int serviceId, [FromQuery] DateOnly? date, [FromQuery] int? excludeAppointmentId = null)
     {
         if (date is null)
             return Problem(statusCode: 400, title: "Geçersiz istek", detail: "date parametresi gereklidir (yyyy-MM-dd).");
@@ -75,7 +75,9 @@ public class VeterinariansApiController : ControllerBase
         if (!await _db.VetServices.AnyAsync(s => s.Id == serviceId))
             return Problem(statusCode: 404, title: "Hizmet bulunamadı.");
 
-        var slots = await _appointments.GetAvailableSlotsAsync(id, serviceId, date.Value);
+        // Ertelenen randevuyu yok sayma yalnızca Admin için geçerli (herkese açık uçta başkası bunu kullanamaz)
+        var exclude = User.IsInRole(SeedData.Roles.Admin) ? excludeAppointmentId : null;
+        var slots = await _appointments.GetAvailableSlotsAsync(id, serviceId, date.Value, exclude);
         return Ok(new AvailableSlotsDto(vet.Id, vet.FullName, ToSlotDtos(slots)));
     }
 

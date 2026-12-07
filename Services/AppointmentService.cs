@@ -22,11 +22,12 @@ public record VeterinarianSlots(int VeterinarianId, string VeterinarianName, Lis
 // Randevu iş mantığı TEK yerde. MVC, REST API ve MCP sunucusu hep bunu kullanacak.
 public interface IAppointmentService
 {
-    Task<List<DateTime>> GetAvailableSlotsAsync(int veterinarianId, int serviceId, DateOnly date);
+    Task<List<DateTime>> GetAvailableSlotsAsync(int veterinarianId, int serviceId, DateOnly date, int? excludeAppointmentId = null);
     Task<List<VeterinarianSlots>> GetAvailableVeterinariansAsync(int serviceId, DateOnly date);
-    Task<string?> ValidateSlotAsync(int petId, int veterinarianId, int serviceId, DateTime start);
+    Task<string?> ValidateSlotAsync(int petId, int veterinarianId, int serviceId, DateTime start, int? excludeAppointmentId = null);
     Task<AppointmentResult> CreateAsync(string ownerId, int petId, int veterinarianId, int serviceId, DateTime start);
     Task<AppointmentResult> CancelAsync(int appointmentId, string ownerId);
+    Task<AppointmentResult> RescheduleAsync(int appointmentId, int veterinarianId, DateTime start);
 
     // restrictToVeterinarianUserId doluysa sadece o hekimin kendi randevusu üzerinde işlem yapılabilir (Admin için null)
     Task<AppointmentResult> ApproveAsync(int appointmentId, string? restrictToVeterinarianUserId = null);
@@ -51,7 +52,7 @@ public class AppointmentService : IAppointmentService
     }
 
     // ---------- Müsait saatler ----------
-    public async Task<List<DateTime>> GetAvailableSlotsAsync(int veterinarianId, int serviceId, DateOnly date)
+    public async Task<List<DateTime>> GetAvailableSlotsAsync(int veterinarianId, int serviceId, DateOnly date, int? excludeAppointmentId = null)
     {
         var result = new List<DateTime>();
 
@@ -64,6 +65,7 @@ public class AppointmentService : IAppointmentService
         if (service == null || vet == null) return result;
         if (!vet.VeterinarianServices.Any(vs => vs.VetServiceId == serviceId)) return result;
 
+        var excludeId = excludeAppointmentId ?? 0;   // ertelenen randevunun kendisi çakışma sayılmaz
         var dayStart = date.ToDateTime(TimeOnly.MinValue);
         var dayEnd = dayStart.AddDays(1);
 
@@ -72,7 +74,8 @@ public class AppointmentService : IAppointmentService
             .Where(a => a.VeterinarianId == veterinarianId
                         && a.Status != AppointmentStatus.Rejected
                         && a.Status != AppointmentStatus.Cancelled
-                        && a.StartTime < dayEnd && a.EndTime > dayStart)
+                        && a.StartTime < dayEnd && a.EndTime > dayStart
+                        && a.Id != excludeId)
             .Select(a => new { a.StartTime, a.EndTime })
             .ToListAsync();
 
@@ -123,10 +126,11 @@ public class AppointmentService : IAppointmentService
     }
 
     // ---------- Doğrulama: null dönerse uygun, metin dönerse nedeni ----------
-    public async Task<string?> ValidateSlotAsync(int petId, int veterinarianId, int serviceId, DateTime start)
+    public async Task<string?> ValidateSlotAsync(int petId, int veterinarianId, int serviceId, DateTime start, int? excludeAppointmentId = null)
     {
         var service = await _db.VetServices.FindAsync(serviceId);
         if (service == null) return "Hizmet bulunamadı.";
+        var excludeId = excludeAppointmentId ?? 0;   // ertelenen randevunun kendisi çakışma sayılmaz
 
         var vet = await _db.Veterinarians
             .Include(v => v.VeterinarianServices)
@@ -166,7 +170,7 @@ public class AppointmentService : IAppointmentService
             .Where(a => a.VeterinarianId == veterinarianId
                         && a.Status != AppointmentStatus.Rejected
                         && a.Status != AppointmentStatus.Cancelled
-                        && a.StartTime < end && a.EndTime > start)
+                        && a.StartTime < end && a.EndTime > start && a.Id != excludeId)
             .OrderBy(a => a.StartTime)
             .FirstOrDefaultAsync();
         if (vetConflict != null)
@@ -177,7 +181,7 @@ public class AppointmentService : IAppointmentService
             .Where(a => a.PetId == petId
                         && a.Status != AppointmentStatus.Rejected
                         && a.Status != AppointmentStatus.Cancelled
-                        && a.StartTime < end && a.EndTime > start)
+                        && a.StartTime < end && a.EndTime > start && a.Id != excludeId)
             .FirstOrDefaultAsync();
         if (petConflict != null)
             return $"Bu hayvanın {petConflict.StartTime:HH:mm}-{petConflict.EndTime:HH:mm} arasında başka bir randevusu var.";
@@ -217,6 +221,43 @@ public class AppointmentService : IAppointmentService
             await _db.SaveChangesAsync();
 
             return AppointmentResult.Ok(appointment);
+        }
+        finally
+        {
+            CreateLock.Release();
+        }
+    }
+
+    // ---------- Admin: randevuyu ertele / hekim değiştir ----------
+    public async Task<AppointmentResult> RescheduleAsync(int appointmentId, int veterinarianId, DateTime start)
+    {
+        await CreateLock.WaitAsync();
+        try
+        {
+            var a = await _db.Appointments.Include(x => x.VetService).FirstOrDefaultAsync(x => x.Id == appointmentId);
+            if (a == null)
+                return AppointmentResult.Fail("Randevu bulunamadı.");
+
+            if (a.Status != AppointmentStatus.Pending && a.Status != AppointmentStatus.Approved)
+                return AppointmentResult.Fail("Yalnızca 'Bekliyor' veya 'Onaylandı' durumundaki randevu ertelenebilir.");
+
+            // Aynı kurallar (müsaitlik, süre, çakışma); randevunun kendisi hariç tutulur
+            var error = await ValidateSlotAsync(a.PetId, veterinarianId, a.VetServiceId, start, a.Id);
+            if (error != null)
+                return AppointmentResult.Fail(error);
+
+            var service = a.VetService!;
+            a.VeterinarianId = veterinarianId;
+            a.StartTime = start;
+            a.EndTime = start.AddMinutes(service.DurationMinutes);
+            a.DurationMinutes = service.DurationMinutes;
+
+            // Hekim ya da saat değiştiği için hekim onayı yeniden gerekir
+            a.Status = AppointmentStatus.Pending;
+            a.RejectionReason = null;
+
+            await _db.SaveChangesAsync();
+            return AppointmentResult.Ok(a);
         }
         finally
         {

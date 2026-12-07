@@ -1,0 +1,111 @@
+@using VetKlinik.Models
+@model VetKlinik.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim paneli";
+}
+
+<h1>Yönetim paneli</h1>
+
+<div class="stat-grid">
+    <div class="stat attention">
+        <div class="num">@Model.PendingCount</div>
+        <div class="label">Onay bekleyen randevu</div>
+    </div>
+    <div class="stat">
+        <div class="num">@Model.TodayCount</div>
+        <div class="label">Bugünkü randevu</div>
+    </div>
+    <div class="stat">
+        <div class="num">@Model.MonthRevenue.ToString("N2") ₺</div>
+        <div class="label">Bu ay ciro (tamamlanan)</div>
+    </div>
+    <div class="stat">
+        <div class="num">@Model.MemberCount</div>
+        <div class="label">Üye</div>
+    </div>
+    <div class="stat">
+        <div class="num">@Model.PetCount</div>
+        <div class="label">Hayvan</div>
+    </div>
+    <div class="stat">
+        <div class="num">@Model.VetCount</div>
+        <div class="label">Veteriner</div>
+    </div>
+    <div class="stat">
+        <div class="num">@Model.ServiceCount</div>
+        <div class="label">Hizmet</div>
+    </div>
+    <div class="stat">
+        <div class="num">@Model.ClinicCount</div>
+        <div class="label">Klinik</div>
+    </div>
+</div>
+
+<div class="panel-links">
+    <a class="btn btn-primary" asp-controller="StaffAppointments" asp-action="Index">Randevular</a>
+    <a class="btn btn-outline-primary" asp-controller="Clinics" asp-action="Index">Klinikler</a>
+    <a class="btn btn-outline-primary" asp-controller="Services" asp-action="Index">Hizmetler</a>
+    <a class="btn btn-outline-primary" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
+    <a class="btn btn-outline-primary" asp-controller="Vaccinations" asp-action="Index">Aşı kayıtları</a>
+</div>
+
+<h2 class="mb-3">Onay bekleyen randevular</h2>
+@if (!Model.PendingAppointments.Any())
+{
+    <p class="text-muted">Onay bekleyen randevu yok.</p>
+}
+else
+{
+    <div class="table-responsive mb-2">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Tarih / Saat</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.PendingAppointments)
+                {
+                    <tr>
+                        <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@a.Pet?.Name</td>
+                        <td>@a.VetService?.Name</td>
+                        <td>@a.Veterinarian?.FullName</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="StaffAppointments" asp-action="Details" asp-route-id="@a.Id">İncele</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p><a asp-controller="StaffAppointments" asp-action="Index" asp-route-status="pending">Tüm bekleyenleri gör</a></p>
+}
+
+<h2 class="mt-4 mb-3">Yaklaşan onaylı randevular</h2>
+@if (!Model.UpcomingAppointments.Any())
+{
+    <p class="text-muted">Yaklaşan onaylı randevu yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Tarih / Saat</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.UpcomingAppointments)
+                {
+                    <tr>
+                        <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@a.Pet?.Name</td>
+                        <td>@a.VetService?.Name</td>
+                        <td>@a.Veterinarian?.FullName</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="StaffAppointments" asp-action="Details" asp-route-id="@a.Id">İncele</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,150 @@
+@using VetKlinik.Models
+@model Appointment
+@{
+    ViewData["Title"] = "Randevuyu ertele";
+}
+
+<h1>Randevuyu ertele / hekim değiştir</h1>
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Hayvan</dt>
+    <dd class="col-sm-9">@Model.Pet?.Name (sahibi: @Model.Pet?.Owner?.FullName)</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.VetService?.Name (@Model.VetService?.DurationMinutes dk)</dd>
+    <dt class="col-sm-3">Mevcut hekim</dt>
+    <dd class="col-sm-9">@Model.Veterinarian?.FullName</dd>
+    <dt class="col-sm-3">Mevcut zaman</dt>
+    <dd class="col-sm-9">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+</dl>
+
+<div class="alert alert-info">
+    Randevu yeni bir saate ya da hekime taşınınca durumu <strong>Bekliyor</strong>'a döner ve hekim onayı yeniden gerekir.
+</div>
+
+<form asp-action="Reschedule" asp-route-id="@Model.Id" method="post" style="max-width:640px">
+    <div class="mb-3">
+        <label class="form-label" for="vetId">Veteriner hekim</label>
+        <select name="veterinarianId" id="vetId" class="form-select" required disabled>
+            <option value="">Yükleniyor...</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="date">Yeni tarih</label>
+        <input type="date" id="date" class="form-control" required disabled />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Yeni saat</label>
+        <div id="slotHint" class="form-text mb-2"></div>
+        <div id="slots" class="d-flex flex-wrap gap-2"></div>
+        <input type="hidden" name="start" id="start" />
+    </div>
+
+    <div id="summary" class="alert alert-info d-none" role="status"></div>
+
+    <button type="submit" id="submitBtn" class="btn btn-primary" disabled>Kaydet</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <script>
+    $(function () {
+        var apiUrl = '@Url.Content("~/api/veterinarians")';
+        var serviceId = @Model.VetServiceId;
+        var appointmentId = @Model.Id;
+        var currentVetId = @Model.VeterinarianId;
+
+        var $vet = $('#vetId');
+        var $date = $('#date');
+        var $slots = $('#slots');
+        var $start = $('#start');
+        var $submit = $('#submitBtn');
+        var $hint = $('#slotHint');
+        var $summary = $('#summary');
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+        var today = new Date();
+        var max = new Date();
+        max.setDate(max.getDate() + 60);
+        $date.attr({ min: ymd(today), max: ymd(max) });
+
+        function clearSlots(message) {
+            $slots.empty();
+            $start.val('');
+            $submit.prop('disabled', true);
+            $summary.addClass('d-none').text('');
+            $hint.text(message || '');
+        }
+
+        // Bu hizmeti veren hekimleri getir, mevcut hekimi seçili yap
+        $.getJSON(apiUrl, { serviceId: serviceId })
+            .done(function (list) {
+                $vet.empty().append($('<option>').val('').text('Hekim seçin'));
+                $.each(list, function (_, v) {
+                    var $opt = $('<option>').val(v.id).text(v.fullName + (v.specialties ? ' - ' + v.specialties : ''));
+                    if (v.id === currentVetId) $opt.prop('selected', true);
+                    $vet.append($opt);
+                });
+                $vet.prop('disabled', false);
+                $date.prop('disabled', !$vet.val());
+            })
+            .fail(function () {
+                $vet.empty().append($('<option>').val('').text('Hekimler yüklenemedi'));
+            });
+
+        $vet.on('change', function () {
+            clearSlots();
+            $date.val('').prop('disabled', !$vet.val());
+        });
+
+        // excludeAppointmentId: ertelenen randevunun kendi saati boş sayılsın (sadece Admin için etkili)
+        $date.on('change', function () {
+            clearSlots();
+            if (!$vet.val() || !$date.val()) return;
+
+            $hint.html('<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Yükleniyor...');
+
+            $.getJSON(apiUrl + '/' + encodeURIComponent($vet.val()) + '/slots',
+                      { serviceId: serviceId, date: $date.val(), excludeAppointmentId: appointmentId })
+                .done(function (data) {
+                    var list = data.slots;
+                    if (!list.length) {
+                        $hint.text('Bu tarihte uygun saat yok. Başka bir gün deneyin.');
+                        return;
+                    }
+                    $hint.text('Bir saat seçin:');
+                    $.each(list, function (_, s) {
+                        $('<button type="button" class="btn btn-outline-primary"></button>')
+                            .text(s.label)
+                            .attr('data-start', s.start)
+                            .appendTo($slots);
+                    });
+                })
+                .fail(function () {
+                    $hint.text('Saatler yüklenemedi.');
+                });
+        });
+
+        $slots.on('click', 'button', function () {
+            var $btn = $(this);
+            $slots.find('button').removeClass('active');
+            $btn.addClass('active');
+            $start.val($btn.attr('data-start'));
+            $submit.prop('disabled', false);
+
+            $summary
+                .removeClass('d-none')
+                .text('Yeni randevu: ' + $vet.find('option:selected').text().split(' - ')[0]
+                      + ', ' + $date.val() + ' saat ' + $btn.text());
+        });
+    });
+    </script>
+}

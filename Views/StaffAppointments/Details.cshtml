@@ -97,6 +97,10 @@
                 @if (isAdmin)
                 {
                     <hr />
+                    @if (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
+                    {
+                        <p><a class="btn btn-outline-primary btn-sm" asp-action="Reschedule" asp-route-id="@a.Id">Ertele / hekim değiştir</a></p>
+                    }
                     <form asp-action="Delete" asp-route-id="@a.Id" method="post"
                           data-confirm="Bu randevu kalıcı olarak silinecek. Emin misiniz?">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Randevuyu Sil</button>

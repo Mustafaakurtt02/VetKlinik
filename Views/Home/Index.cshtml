@@ -17,7 +17,12 @@
                 <a class="btn btn-primary btn-lg" asp-controller="Appointments" asp-action="Create">Randevu al</a>
                 <a class="btn btn-outline-primary btn-lg" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
             }
-            else if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+            else if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Admin" asp-action="Index">Yönetim paneli</a>
+                <a class="btn btn-outline-primary btn-lg" asp-controller="StaffAppointments" asp-action="Index">Randevular</a>
+            }
+            else if (User.IsInRole("Veteriner"))
             {
                 <a class="btn btn-primary btn-lg" asp-controller="StaffAppointments" asp-action="Index">Randevuları yönet</a>
                 <a class="btn btn-outline-primary btn-lg" asp-controller="Vaccinations" asp-action="Index">Aşı kayıtları</a>
