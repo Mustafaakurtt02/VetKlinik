@@ -256,11 +256,6 @@ Yanıt **201 Created**:
 }
 ```
 
-![POST /api/appointments 201](docs/images/api-randevu-201.png)
-
-Aynı saat tekrar istenirse **400 Bad Request** döner ve çakışmanın nedeni `detail` alanında açıklanır:
-
-![POST /api/appointments 400](docs/images/api-randevu-400.png)
 
 ##  MCP sunucusu (Yapay Zekâ Entegrasyonu)
 
@@ -320,13 +315,6 @@ Test için MCP Inspector kullanılmıştır (`npx @modelcontextprotocol/inspecto
 
 ![Çakışma mesajı](docs/images/mcp-randevu-cakisma.png)
 
-**asi_takvimi**: hayvanın bir sonraki aşısı
-
-![asi_takvimi sonucu](docs/images/mcp-asi-takvimi.png)
-
-**Rol kısıtlaması**: Admin token'ı ile yalnızca yetkili araçlar listelenir
-
-![Admin token'ı ile kısıtlı araç listesi](docs/images/mcp-admin-kisitli-arac-listesi.png)
 
 ##  Front-end
 
@@ -357,9 +345,6 @@ Arayüz masaüstü ve mobil ekranlarda çalışır.
 - Sahip bilgisi formdan değil oturumdaki kullanıcıdan atanır.
 - Yönetim ekranları `[Authorize(Roles = "Admin")]` ile korunur.
 
-![Başka üyenin hayvanına erişim: 404](docs/images/guvenlik-baska-hayvan-404.png)
-
-![Yetkisiz rolle yönetim sayfasına erişim](docs/images/guvenlik-yetkisiz-erisim.png)
 
 **Diğer önlemler.**
 
