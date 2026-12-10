@@ -55,7 +55,12 @@ public partial class Program
         return Task.CompletedTask;
     };
 });
-var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>() ?? new JwtSettings();
+if (string.IsNullOrWhiteSpace(jwt.Key))
+{
+    // Anahtar depoda tutulmaz; verilmezse her açılışta rastgele üretilir
+    jwt.Key = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
+}
 builder.Services.AddSingleton(jwt);
 
 builder.Services.AddAuthentication()
