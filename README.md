@@ -194,6 +194,13 @@ Ekran görüntüleri
 
 ![Aşı kayıtları](docs/images/asi-kayitlari.png)
 
+![GÜvenlik başka hayvan](docs/images/guvenlik-baska-hayvan-404.png)
+
+![GÜvenlik yetkisiz erişim](docs/images/guvenlik-yetkisiz-erisim.png)
+
+![Hayvan bulunamadı](docs/images/hayvan-bulunamadı.png)
+
+
 ## 8. REST API
 
 Tarayıcıdan giriş yapılmışsa Identity çerezi API'de de geçerlidir. Giriş yapılmadan erişilebilen uçlar işaretlidir. Yetkisiz istekler girişe yönlendirilmez, **401** ya da **403** döner.

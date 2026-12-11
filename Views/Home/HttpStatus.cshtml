@@ -1,0 +1,24 @@
+@model int
+@{
+    var (baslik, aciklama) = Model switch
+    {
+        401 => ("Giriş gerekli", "Bu sayfayı görmek için giriş yapmanız gerekiyor."),
+        403 => ("Erişim engellendi", "Bu sayfaya erişim yetkiniz bulunmuyor."),
+        404 => ("Sayfa bulunamadı", "Aradığınız sayfa mevcut değil ya da erişim yetkiniz bulunmuyor."),
+        _ => ("Bir sorun oluştu", "İsteğiniz işlenemedi. Lütfen daha sonra tekrar deneyin.")
+    };
+    ViewData["Title"] = baslik;
+}
+
+<div class="error-page">
+    <div class="error-code">@Model</div>
+    <h1>@baslik</h1>
+    <p class="text-muted">@aciklama</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+        @if (Model == 401)
+        {
+            <a class="btn btn-outline-primary" asp-area="Identity" asp-page="/Account/Login">Giriş yap</a>
+        }
+    </div>
+</div>

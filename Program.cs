@@ -101,6 +101,14 @@ builder.Services.AddMcpServer()
         }
 
         app.UseHttpsRedirection();
+
+        // Sayfa isteklerinde 404/403 gibi boş yanıtlar Türkçe hata sayfasına yönlenir.
+        // API ve MCP uçlarının kendi yanıtları korunur.
+        app.UseWhen(
+        ctx => !ctx.Request.Path.StartsWithSegments("/api")
+        && !ctx.Request.Path.StartsWithSegments("/mcp"),
+        branch => branch.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}"));
+
         app.UseStaticFiles();
         app.UseRouting();
 

@@ -28,6 +28,13 @@ public class HomeController : Controller
         return View(vm);
     }
 
+    // 404, 403 vb. durum kodlarının Türkçe sayfası.
+    // Program.cs içindeki UseStatusCodePagesWithReExecute buraya yönlendirir (orijinal durum kodu korunur).
+    public IActionResult HttpStatus(int code)
+    {
+        return View(code);
+    }
+
     public IActionResult Privacy()
     {
         return View();
