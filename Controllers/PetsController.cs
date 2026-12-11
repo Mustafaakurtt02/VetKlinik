@@ -48,6 +48,11 @@ public class PetsController : Controller
     {
         var pet = await _db.Pets
             .Include(p => p.Vaccinations)
+            // Sadece TAMAMLANAN randevular (muayene geçmişi); filtreli Include
+            .Include(p => p.Appointments.Where(a => a.Status == AppointmentStatus.Completed))
+                .ThenInclude(a => a.VetService)
+            .Include(p => p.Appointments.Where(a => a.Status == AppointmentStatus.Completed))
+                .ThenInclude(a => a.Veterinarian)
             .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == UserId);
         if (pet == null) return NotFound();
         return View(pet);

@@ -71,5 +71,35 @@ else
     </table>
 }
 
+<h4 class="mt-4">Muayene Geçmişi</h4>
+@{
+    var exams = Model.Appointments.OrderByDescending(a => a.StartTime).ToList();
+}
+@if (!exams.Any())
+{
+    <p class="text-muted">Henüz tamamlanmış muayene kaydı yok.</p>
+}
+else
+{
+    <div class="table-responsive mb-3">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Muayene Notu</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in exams)
+                {
+                    <tr>
+                        <td class="text-nowrap">@e.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@e.VetService?.Name</td>
+                        <td>@e.Veterinarian?.FullName</td>
+                        <td style="white-space:pre-line">@(string.IsNullOrWhiteSpace(e.ExaminationNote) ? "-" : e.ExaminationNote)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
 <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
