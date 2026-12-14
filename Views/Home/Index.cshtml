@@ -24,7 +24,8 @@
             }
             else if (User.IsInRole("Veteriner"))
             {
-                <a class="btn btn-primary btn-lg" asp-controller="StaffAppointments" asp-action="Index">Randevuları yönet</a>
+                <a class="btn btn-primary btn-lg" asp-controller="VetPanel" asp-action="Index">Panelim</a>
+                <a class="btn btn-outline-primary btn-lg" asp-controller="StaffAppointments" asp-action="Index">Randevular</a>
                 <a class="btn btn-outline-primary btn-lg" asp-controller="Vaccinations" asp-action="Index">Aşı kayıtları</a>
             }
             else

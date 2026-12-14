@@ -194,9 +194,13 @@ Ekran görüntüleri
 
 ![Aşı kayıtları](docs/images/asi-kayitlari.png)
 
+### 403, 404 Hata Sayfaları
+
 ![GÜvenlik başka hayvan](docs/images/guvenlik-baska-hayvan-404.png)
 
 ![GÜvenlik yetkisiz erişim](docs/images/guvenlik-yetkisiz-erisim.png)
+
+### API bozulmadı: /api/pets/9999/vaccinations adresi hâlâ JSON
 
 ![Hayvan bulunamadı](docs/images/hayvan-bulunamadı.png)
 

@@ -4,6 +4,7 @@
     bool isAdmin = User.IsInRole("Admin");
     bool isStaff = isAdmin || User.IsInRole("Veteriner");
     bool isMember = User.IsInRole("Uye");
+    bool isVet = User.IsInRole("Veteriner");
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -49,6 +50,10 @@
                             <li class="nav-item"><a class="nav-link@(Active("Clinics"))" asp-area="" asp-controller="Clinics" asp-action="Index">Klinikler</a></li>
                             <li class="nav-item"><a class="nav-link@(Active("Services"))" asp-area="" asp-controller="Services" asp-action="Index">Hizmetler</a></li>
                             <li class="nav-item"><a class="nav-link@(Active("Veterinarians"))" asp-area="" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a></li>
+                        }
+                        @if (isVet)
+                        {
+                            <li class="nav-item"><a class="nav-link@(Active("VetPanel"))" asp-area="" asp-controller="VetPanel" asp-action="Index">Panel</a></li>
                         }
                         @if (isStaff)
                         {

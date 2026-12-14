@@ -1,0 +1,116 @@
+@using VetKlinik.Models
+@using VetKlinik.ViewModels
+@model VetKlinik.ViewModels.VetDashboardViewModel
+@{
+    ViewData["Title"] = "Panelim";
+}
+
+<h1>Panelim</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+@if (Model.NoProfile)
+{
+    <div class="alert alert-warning">
+        Hesabınıza bağlı bir veteriner kaydı bulunamadı. Lütfen yönetici ile görüşün.
+    </div>
+}
+else
+{
+    <p class="text-muted">@Model.VeterinarianName</p>
+
+    <div class="stat-grid">
+        <div class="stat attention">
+            <div class="num">@Model.PendingCount</div>
+            <div class="label">Onayınızı bekleyen randevu</div>
+        </div>
+        <div class="stat">
+            <div class="num">@Model.TodayCount</div>
+            <div class="label">Bugünkü randevu</div>
+        </div>
+        <div class="stat">
+            <div class="num">@Model.WeekApprovedCount</div>
+            <div class="label">Önümüzdeki 7 gün (onaylı)</div>
+        </div>
+        <div class="stat">
+            <div class="num">@Model.MonthCompletedCount</div>
+            <div class="label">Bu ay tamamlanan</div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-primary" asp-controller="StaffAppointments" asp-action="Index">Tüm randevularım</a>
+        <a class="btn btn-outline-primary" asp-controller="Vaccinations" asp-action="Index">Aşı kayıtları</a>
+    </div>
+
+    <h2 class="mb-3">Bugünün programı</h2>
+    @if (!Model.Today.Any())
+    {
+        <p class="text-muted">Bugün için randevunuz yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive mb-4">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Saat</th><th>Hayvan</th><th>Sahibi</th><th>Hizmet</th><th>Durum</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Today)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@a.StartTime.ToString("HH:mm") - @a.EndTime.ToString("HH:mm")</td>
+                            <td>@a.Pet?.Name</td>
+                            <td>@a.Pet?.Owner?.FullName</td>
+                            <td>@a.VetService?.Name</td>
+                            <td><span class="badge @AppointmentDisplay.StatusBadge(a.Status)">@AppointmentDisplay.StatusText(a.Status)</span></td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="StaffAppointments" asp-action="Details" asp-route-id="@a.Id">İncele</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h2 class="mb-3">Onayınızı bekleyenler</h2>
+    @if (!Model.Pending.Any())
+    {
+        <p class="text-muted">Onay bekleyen randevu yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Tarih / Saat</th><th>Hayvan</th><th>Sahibi</th><th>Hizmet</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Pending)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@a.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@a.Pet?.Name</td>
+                            <td>@a.Pet?.Owner?.FullName</td>
+                            <td>@a.VetService?.Name</td>
+                            <td class="text-end">
+                                <form asp-controller="StaffAppointments" asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="StaffAppointments" asp-action="Details" asp-route-id="@a.Id">İncele</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
