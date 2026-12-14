@@ -1,3 +1,4 @@
+@using VetKlinik.ViewModels
 @model VetKlinik.ViewModels.HomeViewModel
 @{
     ViewData["Title"] = "Ana sayfa";
@@ -60,6 +61,73 @@
         }
     </aside>
 </section>
+
+@if (User.IsInRole("Uye"))
+{
+    <section class="section">
+        <style>
+            .upcoming { list-style: none; padding: 0; margin: 0; }
+            .upcoming li { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+        </style>
+        <div class="row g-5">
+            <div class="col-md-6">
+                <h2>Yaklaşan randevularım</h2>
+                @if (!Model.MyUpcomingAppointments.Any())
+                {
+                    <p class="text-muted mt-3">Yaklaşan randevunuz yok. <a asp-controller="Appointments" asp-action="Create">Randevu alın</a>.</p>
+                }
+                else
+                {
+                    <ul class="upcoming mt-3">
+                        @foreach (var a in Model.MyUpcomingAppointments)
+                        {
+                            <li>
+                                <div>
+                                    <a class="fw-bold" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">@a.StartTime.ToString("dd.MM.yyyy HH:mm")</a>
+                                    <span class="badge @AppointmentDisplay.StatusBadge(a.Status) ms-2">@AppointmentDisplay.StatusText(a.Status)</span>
+                                </div>
+                                <div class="text-muted">@a.VetService?.Name, @a.Pet?.Name, @a.Veterinarian?.FullName</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <h2>Yaklaşan aşılarım</h2>
+                @if (!Model.HasPets)
+                {
+                    <p class="text-muted mt-3">Henüz hayvan eklemediniz. <a asp-controller="Pets" asp-action="Create">Hayvan ekleyin</a>.</p>
+                }
+                else if (!Model.MyUpcomingVaccines.Any())
+                {
+                    <p class="text-muted mt-3">Önümüzdeki 60 gün içinde yaklaşan ya da geciken aşı yok.</p>
+                }
+                else
+                {
+                    <ul class="upcoming mt-3">
+                        @foreach (var v in Model.MyUpcomingVaccines)
+                        {
+                            var (metin, sinif) = v.Status switch
+                            {
+                                "Overdue" => ("Gecikmiş", "bg-danger"),
+                                "DueSoon" => ("Yaklaşıyor", "bg-warning text-dark"),
+                                _ => ("Planlandı", "bg-secondary")
+                            };
+                            <li>
+                                <div>
+                                    <span class="fw-bold">@v.PetName</span>, @v.VaccineName
+                                    <span class="badge @sinif ms-2">@metin</span>
+                                </div>
+                                <div class="text-muted">Sonraki doz: @v.NextDoseDate.ToString("dd.MM.yyyy")</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </section>
+}
 
 <section class="section">
     <h2>Randevu üç adımda</h2>
