@@ -1,0 +1,163 @@
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<style>
+    .bar { background: #e6ebf3; height: 8px; border-radius: 4px; overflow: hidden; margin-top: .3rem; min-width: 120px; }
+    .bar > span { display: block; height: 100%; background: var(--ink); }
+    .bar.revenue > span { background: var(--tag); }
+</style>
+
+<h1>Hizmet raporu</h1>
+<p class="text-muted" style="max-width:70ch">
+    Randevu sayısı iptal ve reddedilenler hariç tüm randevuları, ciro yalnızca tamamlanan randevuların ücretini kapsar.
+    Veri, sayfa yenilenmeden REST API'den (<code>/api/reports/service-summary</code>) çekilir.
+</p>
+
+<form id="filterForm" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label" for="from">Başlangıç</label>
+        <input type="date" id="from" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="to">Bitiş</label>
+        <input type="date" id="to" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Raporu getir</button>
+    </div>
+    <div class="col-auto">
+        <div class="btn-group" role="group" aria-label="Hızlı seçim">
+            <button type="button" class="btn btn-outline-primary" data-range="month">Bu ay</button>
+            <button type="button" class="btn btn-outline-primary" data-range="30">Son 30 gün</button>
+            <button type="button" class="btn btn-outline-primary" data-range="all">Tümü</button>
+        </div>
+    </div>
+</form>
+
+<div id="status" class="mb-3" role="status"></div>
+
+<div id="summary" class="stat-grid d-none">
+    <div class="stat">
+        <div class="num" id="totalCount">0</div>
+        <div class="label">Toplam randevu</div>
+    </div>
+    <div class="stat">
+        <div class="num" id="totalRevenue">0</div>
+        <div class="label">Toplam ciro</div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle d-none" id="reportTable">
+        <thead>
+            <tr><th>Hizmet</th><th>Randevu</th><th>Tamamlanan</th><th>Ciro</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+    $(function () {
+        var api = '@Url.Content("~/api/reports/service-summary")';
+
+        var $from = $('#from'), $to = $('#to');
+        var $status = $('#status'), $summary = $('#summary'), $table = $('#reportTable');
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+        function tl(n) {
+            return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        // Sayı + altında oransal çubuk
+        function barCell(value, max, label, extraClass) {
+            var pct = max > 0 ? (value / max) * 100 : 0;
+            var $bar = $('<div class="bar"><span></span></div>').addClass(extraClass || '');
+            $bar.find('span').css('width', pct + '%');
+            return $('<td>').append($('<div>').text(label)).append($bar);
+        }
+
+        function showError(message) {
+            $summary.addClass('d-none');
+            $table.addClass('d-none');
+            $status.text(message).removeClass('text-muted').addClass('text-danger');
+        }
+
+        function render(data) {
+            var rows = data.rows || [];
+            var maxCount = Math.max.apply(null, rows.map(function (r) { return r.appointmentCount; }).concat([0]));
+            var maxRevenue = Math.max.apply(null, rows.map(function (r) { return r.revenue; }).concat([0]));
+
+            var $body = $table.find('tbody').empty();
+            $.each(rows, function (_, r) {
+                var $tr = $('<tr>');
+                $tr.append($('<td>').text(r.serviceName));
+                $tr.append(barCell(r.appointmentCount, maxCount, String(r.appointmentCount)));
+                $tr.append($('<td>').text(r.completedCount));
+                $tr.append(barCell(r.revenue, maxRevenue, tl(r.revenue), 'revenue'));
+                $body.append($tr);
+            });
+
+            $('#totalCount').text(data.totalAppointments);
+            $('#totalRevenue').text(tl(data.totalRevenue));
+            $summary.removeClass('d-none');
+            $table.removeClass('d-none');
+
+            var range = (data.from || 'baştan') + ' - ' + (data.to || 'bugüne kadar');
+            $status.removeClass('text-danger').addClass('text-muted').text('Dönem: ' + range);
+        }
+
+        function load() {
+            var params = {};
+            if ($from.val()) params.from = $from.val();
+            if ($to.val()) params.to = $to.val();
+
+            if (params.from && params.to && params.from > params.to) {
+                showError("Başlangıç tarihi bitiş tarihinden sonra olamaz.");
+                return;
+            }
+
+            $status.removeClass('text-danger').addClass('text-muted')
+                   .html('<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Yükleniyor...');
+
+            $.getJSON(api, params)
+                .done(render)
+                .fail(function (xhr) {
+                    var msg = 'Rapor alınamadı.';
+                    if (xhr.status === 401) msg = 'Oturumunuz sona ermiş. Lütfen yeniden giriş yapın.';
+                    else if (xhr.status === 403) msg = 'Bu raporu görmek için yetkiniz yok.';
+                    else if (xhr.responseJSON && xhr.responseJSON.detail) msg = xhr.responseJSON.detail;
+                    showError(msg);
+                });
+        }
+
+        $('#filterForm').on('submit', function (e) {
+            e.preventDefault();
+            load();
+        });
+
+        // Hızlı dönem seçimi
+        $('[data-range]').on('click', function () {
+            var range = $(this).data('range');
+            var today = new Date();
+            if (range === 'month') {
+                $from.val(ymd(new Date(today.getFullYear(), today.getMonth(), 1)));
+                $to.val(ymd(new Date(today.getFullYear(), today.getMonth() + 1, 0)));
+            } else if (range === 30) {
+                var start = new Date();
+                start.setDate(start.getDate() - 30);
+                $from.val(ymd(start));
+                $to.val(ymd(today));
+            } else {
+                $from.val('');
+                $to.val('');
+            }
+            load();
+        });
+
+        load();   // sayfa açılınca tüm dönemi getir
+    });
+    </script>
+}
